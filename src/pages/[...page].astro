@@ -21,14 +21,14 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 
 const len = page.data.length;
-const project = projectsConfig.enable
-	? resolveProjectsData(projectsConfig).find((item) => item.featured)
-	: undefined;
+const projects = page.currentPage === 1 && projectsConfig.enable
+	? resolveProjectsData(projectsConfig)
+	: [];
 ---
 
 <MainGridLayout page="home">
     <HomeOverview
-        project={page.currentPage === 1 ? project : undefined}
+        projects={projects}
         showIntro={page.currentPage === 1}
         showMoments={momentsConfig.enable}
     >

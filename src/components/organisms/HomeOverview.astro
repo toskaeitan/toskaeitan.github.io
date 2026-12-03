@@ -5,11 +5,11 @@ import { i18n } from "@i18n/translation";
 import { url } from "@utils/url-utils";
 import type { ProjectItem } from "@/types/projectsConfig";
 interface Props {
-	project?: ProjectItem;
+	projects?: ProjectItem[];
 	showMoments?: boolean;
 	showIntro?: boolean;
 }
-const { project, showMoments = false, showIntro = true } = Astro.props;
+const { projects = [], showMoments = false, showIntro = true } = Astro.props;
 ---
 <section class="home-overview" aria-labelledby={showIntro ? "home-title" : undefined}>
  {showIntro && <div class="home-intro">
@@ -21,18 +21,20 @@ const { project, showMoments = false, showIntro = true } = Astro.props;
   </nav>
  </div>}
  <slot />
- {project && <section class="home-project" aria-labelledby="home-project-heading">
+ {projects.length > 0 && <section class="home-project" aria-labelledby="home-project-heading">
   <div class="home-section-heading"><h2 id="home-project-heading">{i18n(Key.homeFeaturedProject)}</h2><a href={url('/projects/')}>{i18n(Key.homeBuild)}<Icon icon="material-symbols:arrow-forward-rounded" /></a></div>
-  <div class="home-project-body">
-   <div class="home-project-mark" aria-hidden="true">
-    {project.logo ? <>
-     <img src={project.logo} alt="" width="48" height="48" onerror="this.nextElementSibling.hidden=false;this.remove()" />
-     <span hidden><Icon icon={project.icon || 'material-symbols:deployed-code-outline-rounded'} /></span>
-    </> : <Icon icon={project.icon || 'material-symbols:deployed-code-outline-rounded'} />}
+  {projects.map(project => <article class="home-project-item" data-project={project.key}>
+   <div class="home-project-body">
+    <div class="home-project-mark" aria-hidden="true">
+     {project.logo ? <>
+      <img src={project.logo} alt="" width="48" height="48" onerror="this.nextElementSibling.hidden=false;this.remove()" />
+      <span hidden><Icon icon={project.icon || 'material-symbols:deployed-code-outline-rounded'} /></span>
+     </> : <Icon icon={project.icon || 'material-symbols:deployed-code-outline-rounded'} />}
+    </div>
+    <div><h3>{project.title}</h3><p>{project.summary}</p></div>
    </div>
-   <div><h3>{project.title}</h3><p>{project.summary}</p></div>
-  </div>
-  <div class="home-project-footer"><ul>{project.technologies?.map(tech => <li>{tech}</li>)}</ul>{project.website && <a href={project.website} target="_blank" rel="noopener noreferrer" class="home-visit m3-state-layer">{i18n(Key.projectVisit)}<Icon icon="material-symbols:arrow-outward-rounded" /></a>}</div>
+   <div class="home-project-footer"><ul>{project.technologies?.map(tech => <li>{tech}</li>)}</ul>{project.website && <a href={project.website} aria-label={`${i18n(Key.projectVisit)} ${project.title}`} target="_blank" rel="noopener noreferrer" class="home-visit m3-state-layer">{i18n(Key.projectVisit)}<Icon icon="material-symbols:arrow-outward-rounded" /></a>}</div>
+  </article>)}
  </section>}
 </section>
 <style>
@@ -48,6 +50,7 @@ a:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .home-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--m3e-space-2); padding-bottom: var(--m3e-space-4); border-bottom: 1px solid var(--outline-variant); }
 h2 { margin: 0; font-size: 1.25rem; font-weight: 600; }
 .home-section-heading a { font-size: .875rem; }
+.home-project-item + .home-project-item { margin-top: var(--m3e-space-6); border-top: 1px solid var(--outline-variant); }
 .home-project-body { display: grid; grid-template-columns: 3rem minmax(0,1fr); gap: var(--m3e-space-4); padding-block: var(--m3e-space-6); }
 .home-project-mark { font-size: 2rem; color: var(--primary); padding-top: .25rem; }
 .home-project-mark img { display: block; width: 3rem; height: 3rem; object-fit: contain; }
