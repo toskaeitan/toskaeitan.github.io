@@ -18,6 +18,18 @@ export const projectsData: ProjectItem[] = [
 		featured: true,
 		website: "https://etflookthrough.com/",
 	},
+	{
+		key: "atas-option-key-levels",
+		title: "ATAS Option Key Levels",
+		summary:
+			"在 ATAS X 的 ES 和 NQ 图表上显示期权关键位。常规盘使用当日成交和报价，ES 隔夜接收实盘行情，NQ 隔夜用上一交易日的期权链估算 0 Gamma。",
+		category: "finance",
+		phase: "shipped",
+		technologies: ["Python", "C#", "ATAS X"],
+		icon: "material-symbols:deployed-code-outline-rounded",
+		website: "/posts/atas-option-key-levels/",
+		repository: "https://github.com/toskaeitan/ATAS-Option-KeyLevels",
+	},
 ];
 
 /** 获取所有项目数据列表 */
