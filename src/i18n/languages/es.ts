@@ -27,6 +27,7 @@ export const es: Translation = {
 	[Key.graphArticles]: "Lista de artículos",
 	[Key.graphEmpty]: "Ningún artículo coincide con estos filtros",
 	[Key.graphBacklinks]: "Artículos que enlazan a este",
+	[Key.graphGestures]: "Usa la rueda o dos dedos para acercar. Arrastra un nodo o el fondo.",
 	[Key.graphView]: "Ver grafo de artículos",
 	[Key.home]: "Inicio",
 	[Key.about]: "Sobre mí",

@@ -27,6 +27,7 @@ export const vi: Translation = {
 	[Key.graphArticles]: "Danh sách bài viết",
 	[Key.graphEmpty]: "Không có bài viết nào khớp với bộ lọc",
 	[Key.graphBacklinks]: "Bài viết liên kết đến đây",
+	[Key.graphGestures]: "Cuộn hoặc chụm hai ngón để thu phóng. Kéo nút hoặc nền để di chuyển.",
 	[Key.graphView]: "Xem sơ đồ bài viết",
 	[Key.home]: "Trang chủ",
 	[Key.about]: "Giới thiệu",

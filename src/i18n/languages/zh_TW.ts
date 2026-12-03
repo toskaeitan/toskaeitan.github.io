@@ -27,6 +27,7 @@ export const zh_TW: Translation = {
 	[Key.graphArticles]: "文章清單",
 	[Key.graphEmpty]: "目前的篩選條件下沒有文章",
 	[Key.graphBacklinks]: "引用本文的文章",
+	[Key.graphGestures]: "用滾輪或雙指縮放，拖曳節點或空白處。",
 	[Key.graphView]: "查看關係圖譜",
 	[Key.home]: "首頁",
 	[Key.about]: "關於",

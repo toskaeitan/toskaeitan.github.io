@@ -27,6 +27,7 @@ export const tr: Translation = {
 	[Key.graphArticles]: "Yazı listesi",
 	[Key.graphEmpty]: "Bu filtrelerle eşleşen yazı yok",
 	[Key.graphBacklinks]: "Bu yazıya bağlantı verenler",
+	[Key.graphGestures]: "Tekerlek veya iki parmakla yakınlaştırın. Bir düğümü veya arka planı sürükleyin.",
 	[Key.graphView]: "Yazı grafiğini görüntüle",
 	[Key.home]: "Anasayfa",
 	[Key.about]: "Hakkında",

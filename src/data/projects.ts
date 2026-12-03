@@ -26,7 +26,7 @@ export const projectsData: ProjectItem[] = [
 		category: "finance",
 		phase: "shipped",
 		technologies: ["Python", "C#", "ATAS X"],
-		icon: "material-symbols:deployed-code-outline-rounded",
+		icon: "call-payoff",
 		website: "/posts/atas-option-key-levels/",
 		repository: "https://github.com/toskaeitan/ATAS-Option-KeyLevels",
 	},

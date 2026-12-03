@@ -26,6 +26,7 @@ export const th: Translation = {
 	[Key.graphArticles]: "รายการบทความ",
 	[Key.graphEmpty]: "ไม่มีบทความที่ตรงกับตัวกรองนี้",
 	[Key.graphBacklinks]: "บทความที่ลิงก์มายังหน้านี้",
+	[Key.graphGestures]: "เลื่อนล้อเมาส์หรือใช้สองนิ้วเพื่อซูม ลากจุดหรือพื้นหลังเพื่อย้าย",
 	[Key.graphView]: "ดูกราฟบทความ",
 	[Key.home]: "หน้าแรก",
 	[Key.about]: "เกี่ยวกับ",

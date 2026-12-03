@@ -27,6 +27,7 @@ export const ko: Translation = {
 	[Key.graphArticles]: "글 목록",
 	[Key.graphEmpty]: "조건에 맞는 글이 없습니다",
 	[Key.graphBacklinks]: "이 글을 참조하는 글",
+	[Key.graphGestures]: "휠이나 두 손가락으로 확대하고 노드나 배경을 드래그하세요.",
 	[Key.graphView]: "관계도 보기",
 	[Key.home]: "홈",
 	[Key.about]: "소개",

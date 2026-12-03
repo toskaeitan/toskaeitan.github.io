@@ -23,6 +23,7 @@ enum I18nKey {
 	graphArticles = "graphArticles",
 	graphEmpty = "graphEmpty",
 	graphBacklinks = "graphBacklinks",
+	graphGestures = "graphGestures",
 	graphView = "graphView",
 
 	home = "home",

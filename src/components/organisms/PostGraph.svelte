@@ -2,8 +2,10 @@
 import Icon from "@components/atoms/display/Icon.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { onMount, tick } from "svelte";
-import { edgePath, positionGraph } from "./post-graph-layout";
+import { onMount, untrack } from "svelte";
+import { zoomIdentity } from "d3-zoom";
+import { bindGraphGestures, minZoom, maxZoom } from "./post-graph-gestures";
+import { edgePath, positionGraph, simulateGraph, type PlotNode } from "./post-graph-layout";
 import type { GraphNode, GraphEdge } from "@utils/post-graph";
 
 let { nodes, edges, colorHues = {} }: {
@@ -12,10 +14,16 @@ let { nodes, edges, colorHues = {} }: {
 	colorHues?: Record<string, number>;
 } = $props();
 let hidden = $state<string[]>([]);
-let zoom = $state(1);
+let camera = $state.raw(zoomIdentity);
+const zoom = $derived(camera.k);
 let width = $state(760);
 let ready = $state(false);
-let viewport = $state<HTMLDivElement>();
+let drawing = $state<SVGSVGElement>();
+let gestures: ReturnType<typeof bindGraphGestures> | undefined;
+let simulation: ReturnType<typeof simulateGraph> | undefined;
+let bodies = new Map<string, PlotNode>();
+let live = $state.raw<Map<string, PlotNode>>();
+let reduced = $state(false);
 let active = $state("");
 const groups = $derived.by(() => {
 	const byGroup = new Map<string, GraphNode[]>();
@@ -38,11 +46,14 @@ function groupColor(name: string, hue: number | undefined): string {
 }
 const colors = $derived(new Map(groups.map(([name]) => [name, groupColor(name, colorHues[name])])));
 const visible = $derived(groups.filter(([key]) => !hidden.includes(key)));
-const plotWidth = $derived(Math.max(260, width || 760));
-const plot = $derived(positionGraph(visible.map(([, list]) => list), plotWidth));
-const lines = $derived.by(() => edges.flatMap((edge) => {
-	const from = plot.positions.get(edge.source);
-	const to = plot.positions.get(edge.target);
+const plotWidth = $derived(Math.max(500, width || 760));
+const plotHeight = $derived(width < 600 ? 670 : 500);
+const seed = $derived(positionGraph(visible.map(([, list]) => list), plotWidth, plotHeight));
+const connections = $derived(edges.filter(e => seed.has(e.source) && seed.has(e.target)));
+const positions = $derived(live ?? seed);
+const lines = $derived.by(() => connections.flatMap((edge) => {
+	const from = positions.get(edge.source);
+	const to = positions.get(edge.target);
 	return from && to ? [{ ...edge, path: edgePath(from, to, edge.kind) }] : [];
 }));
 const related = $derived.by(() => {
@@ -55,24 +66,84 @@ const related = $derived.by(() => {
 });
 const posts = $derived(nodes.filter((node) => node.kind === "post").length);
 
-onMount(() => { ready = true; });
+onMount(() => {
+	const preference = matchMedia("(prefers-reduced-motion: reduce)");
+	function update() { reduced = preference.matches; }
+	update();
+	preference.addEventListener("change", update);
+	ready = true;
+	return () => preference.removeEventListener("change", update);
+});
+$effect(() => {
+	const element = drawing;
+	if (!element) return;
+	gestures = bindGraphGestures(element, {
+		node: id => bodies.get(id),
+		camera: view => { camera = view; },
+		move(node, x, y) {
+			node.x = node.fx = x;
+			node.y = node.fy = y;
+			paintPositions();
+			if (!reduced) simulation?.alphaTarget(0.22).restart();
+		},
+		release(node) {
+			node.fx = node.fy = null;
+			simulation?.alphaTarget(0);
+			if (reduced) {
+				simulation?.alpha(0.4).tick(120);
+				paintPositions();
+			}
+		},
+	});
+	return () => { gestures?.destroy(); gestures = undefined; };
+});
+$effect(() => {
+	if (!ready) return;
+	const initial = seed;
+	const links = connections;
+	const quiet = reduced;
+	bodies = new Map([...initial].map(([id, node]) => [id, { ...node }]));
+	const engine = simulateGraph([...bodies.values()], links);
+	simulation = engine;
+	if (quiet) engine.tick(150);
+	paintPositions();
+	if (!quiet) engine.on("tick", paintPositions).restart();
+	untrack(() => gestures?.frame(zoomIdentity));
+	return () => { engine.stop(); };
+});
+// D3 mutates nodes in place. Give each keyed SVG anchor a new value per frame
+// so labels, hit targets and incident edges share the same coordinates.
+function paintPositions() {
+	live = new Map([...bodies].map(([id, node]) => [id, { ...node }]));
+}
 function toggle(name: string) {
 	active = "";
 	hidden = hidden.includes(name) ? hidden.filter((key) => key !== name) : [...hidden, name];
 }
-async function setZoom(next: number) {
-	const area = viewport;
-	if (!area) return;
-	const old = zoom;
-	zoom = Math.max(0.75, Math.min(2, next));
-	const x = area.scrollLeft + area.clientWidth / 2;
-	const y = area.scrollTop + area.clientHeight / 2;
-	await tick();
-	area.scrollTo(x * zoom / old - area.clientWidth / 2, y * zoom / old - area.clientHeight / 2);
-}
 function resetView() {
-	zoom = 1;
-	viewport?.scrollTo(0, 0);
+	if (!positions.size) return;
+	const points = [...positions.values()];
+	const left = Math.min(...points.map(p => p.x - 73));
+	const right = Math.max(...points.map(p => p.x + 73));
+	const top = Math.min(...points.map(p => p.y - 22));
+	const bottom = Math.max(...points.map(p => p.y + 30 + p.lines.length * 19));
+	const scale = Math.max(minZoom, Math.min(1, plotWidth / (right-left), plotHeight / (bottom-top)));
+	gestures?.frame(zoomIdentity.translate(plotWidth/2, plotHeight/2).scale(scale)
+		.translate(-(left+right)/2, -(top+bottom)/2));
+}
+function keydown(event: KeyboardEvent) {
+	if (event.ctrlKey || event.metaKey || event.altKey) return;
+	switch (event.key) {
+		case "+": case "=": gestures?.scaleTo(zoom * 1.25); break;
+		case "-": gestures?.scaleTo(zoom / 1.25); break;
+		case "0": resetView(); break;
+		case "ArrowLeft": gestures?.pan(40, 0); break;
+		case "ArrowRight": gestures?.pan(-40, 0); break;
+		case "ArrowUp": gestures?.pan(0, 40); break;
+		case "ArrowDown": gestures?.pan(0, -40); break;
+		default: return;
+	}
+	event.preventDefault();
 }
 </script>
 
@@ -91,23 +162,24 @@ function resetView() {
 		</div>
 	{/if}
 	<div class="map" bind:clientWidth={width}>
-		{#if plot.positions.size}
+		{#if seed.size}
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex (The map scrolls horizontally and vertically using the keyboard.) -->
-			<div class="viewport" bind:this={viewport} role="region" aria-label={i18n(I18nKey.graphView)} tabindex="0">
-				<svg class="drawing" width={plotWidth * zoom} height={plot.height * zoom} viewBox={`0 0 ${plotWidth} ${plot.height}`} role="group" aria-label={i18n(I18nKey.graphTitle)}>
+			<div class="viewport" onkeydown={keydown} role="region" aria-label={i18n(I18nKey.graphView)} tabindex="0">
+				<svg class="drawing" bind:this={drawing} width="100%" height={Math.round(plotHeight * (width || 760) / plotWidth)} viewBox={`0 0 ${plotWidth} ${plotHeight}`} role="group" aria-label={i18n(I18nKey.graphTitle)}>
 					<defs>
 						<marker id="graph-reference-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
 							<path d="M0 0 8 4 0 8Z" fill="var(--edge-ink)" />
 						</marker>
 					</defs>
+					<g class="camera" transform={camera.toString()}>
 					{#each lines as edge}
 						<path class="edge" class:membership={edge.kind === "membership"} class:muted={active && active !== edge.source && active !== edge.target} d={edge.path} marker-end={edge.kind === "reference" ? "url(#graph-reference-arrow)" : undefined} aria-hidden="true" />
 					{/each}
-					{#each plot.positions.values() as node (node.id)}
-						<a class="node" class:adjacent={active && related.has(node.id)} href={node.url} aria-label={node.title} onpointerenter={() => active = node.id} onpointerleave={() => active = ""} onfocus={() => active = node.id} onblur={() => active = ""} style:--ink={colors.get(node.group)}>
+					{#each positions.values() as node (node.id)}
+						<a class="node" data-node={node.id} class:adjacent={active && related.has(node.id)} href={node.url} aria-label={node.title} onpointerenter={() => active = node.id} onpointerleave={() => active = ""} onfocus={() => active = node.id} onblur={() => active = ""} style:--ink={colors.get(node.group)}>
 							<title>{node.title}</title>
 							<g transform={`translate(${node.x} ${node.y})`}>
-								<circle class="hit" r="20" />
+								<circle class="hit" r="24" />
 								<circle class="ring" r={node.kind === "series" ? 15 : 11} />
 								{#if node.kind === "series"}
 									<path class="dot" d="M0 -10 10 0 0 10 -10 0Z" />
@@ -116,28 +188,30 @@ function resetView() {
 								{/if}
 								<text class:series={node.kind === "series"} text-anchor="middle" aria-hidden="true">
 									{#each node.lines as line, index}
-										<tspan x="0" y={29 + index * 19}>{line}</tspan>
+										<tspan x="0" y={25 + index * 19}>{line}</tspan>
 									{/each}
 								</text>
 							</g>
 						</a>
 					{/each}
+					</g>
 				</svg>
 			</div>
 		{:else}
 			<p class="empty" role="status">{i18n(I18nKey.graphEmpty)}</p>
 		{/if}
 	</div>
+	{#if ready && seed.size}<p class="gesture-hint">{i18n(I18nKey.graphGestures)}</p>{/if}
 	<div class="tools">
 		<div class="edge-key">
 			<span><i class="line-key reference-key"></i>{i18n(I18nKey.graphReferences)}</span>
 			<span><i class="line-key membership-key"></i>{i18n(I18nKey.graphMembership)}</span>
 		</div>
-		{#if ready && plot.positions.size}
+		{#if ready && seed.size}
 			<div class="zoom">
-				<button type="button" disabled={zoom <= 0.75} aria-label={i18n(I18nKey.graphZoomOut)} title={i18n(I18nKey.graphZoomOut)} onclick={() => setZoom(zoom - 0.25)}><Icon icon="material-symbols:zoom-out-rounded" /></button>
+				<button type="button" disabled={zoom <= minZoom} aria-label={i18n(I18nKey.graphZoomOut)} title={i18n(I18nKey.graphZoomOut)} onclick={() => gestures?.scaleTo(zoom / 1.25)}><Icon icon="material-symbols:zoom-out-rounded" /></button>
 				<button type="button" class="scale" title={i18n(I18nKey.graphReset)} aria-label={`${Math.round(zoom * 100)}% · ${i18n(I18nKey.graphReset)}`} onclick={resetView}>{Math.round(zoom * 100)}%</button>
-				<button type="button" disabled={zoom >= 2} aria-label={i18n(I18nKey.graphZoomIn)} title={i18n(I18nKey.graphZoomIn)} onclick={() => setZoom(zoom + 0.25)}><Icon icon="material-symbols:zoom-in-rounded" /></button>
+				<button type="button" disabled={zoom >= maxZoom} aria-label={i18n(I18nKey.graphZoomIn)} title={i18n(I18nKey.graphZoomIn)} onclick={() => gestures?.scaleTo(zoom * 1.25)}><Icon icon="material-symbols:zoom-in-rounded" /></button>
 			</div>
 		{/if}
 	</div>
@@ -171,9 +245,10 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 .swatch { display: inline-block; width: .66rem; height: .66rem; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--ink); flex: none; }
 .group[aria-pressed=false] .swatch { background: transparent; }
 .map { border: 1px solid var(--outline-variant); border-radius: var(--shape-corner-m); background-color: var(--field); background-image: radial-gradient(color-mix(in oklab, var(--on-surface) 12%, transparent) .7px, transparent .85px); background-position: 8px 8px; background-size: 16px 16px; overflow: hidden; }
-.viewport { overflow: auto; max-height: min(73svh, 48rem); scrollbar-width: thin; }
-.drawing { display: block; margin-inline: auto; max-width: none; }
-.edge { fill: none; stroke: var(--edge-ink); stroke-width: 1.45; pointer-events: none; }
+.viewport { overflow: hidden; }
+.drawing { display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.drawing:active, .drawing:active .node { cursor: grabbing; }
+.edge { fill: none; stroke: var(--edge-ink); stroke-width: 1.15; pointer-events: none; }
 .edge.membership { stroke-dasharray: 3 5; }
 .edge.muted { opacity: .18; }
 .node { cursor: pointer; }
@@ -184,6 +259,7 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 .node:focus-visible text, .node:hover text { text-decoration: underline; }
 .node text { fill: var(--on-surface); stroke: var(--field); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; font: var(--m3e-type-body-large); font-weight: 500; }
 .node text.series { font-weight: 700; }
+.gesture-hint { margin: .45rem 0 0; font: var(--m3e-type-body-small); color: var(--on-surface-variant); }
 .tools,.edge-key,.edge-key span,.zoom { display: flex; align-items: center; }
 .tools { justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-top: .55rem; }
 .edge-key { gap: 1rem; flex-wrap: wrap; }

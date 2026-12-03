@@ -27,6 +27,7 @@ export const id: Translation = {
 	[Key.graphArticles]: "Daftar artikel",
 	[Key.graphEmpty]: "Tidak ada artikel yang cocok dengan filter ini",
 	[Key.graphBacklinks]: "Artikel yang menautkan ke sini",
+	[Key.graphGestures]: "Gulir atau cubit untuk memperbesar. Seret simpul atau latar.",
 	[Key.graphView]: "Lihat graf artikel",
 	[Key.home]: "Beranda",
 	[Key.about]: "Tentang",

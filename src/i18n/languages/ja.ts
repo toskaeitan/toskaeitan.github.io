@@ -26,6 +26,7 @@ export const ja: Translation = {
 	[Key.graphArticles]: "記事一覧",
 	[Key.graphEmpty]: "条件に一致する記事はありません",
 	[Key.graphBacklinks]: "この記事を参照している記事",
+	[Key.graphGestures]: "ホイールまたはピンチで拡大・縮小。ノードや背景はドラッグで移動できます。",
 	[Key.graphView]: "記事グラフを見る",
 	[Key.home]: "Home",
 	[Key.about]: "About",

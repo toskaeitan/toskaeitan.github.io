@@ -27,6 +27,7 @@ export const zh_CN: Translation = {
 	[Key.graphArticles]: "文章列表",
 	[Key.graphEmpty]: "当前筛选下没有可显示的文章",
 	[Key.graphBacklinks]: "引用本文的文章",
+	[Key.graphGestures]: "滚轮或双指缩放，拖动节点或空白处。",
 	[Key.graphView]: "查看关系图谱",
 	[Key.home]: "主页",
 	[Key.about]: "关于",
