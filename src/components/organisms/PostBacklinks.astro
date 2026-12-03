@@ -1,0 +1,74 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { getPublishedPostGraph } from "@utils/post-graph";
+import { url } from "@utils/url-utils";
+
+interface Props {
+	postId: string;
+}
+
+const { postId } = Astro.props;
+const { nodes, edges } = await getPublishedPostGraph(Astro.site ?? Astro.url);
+const currentId = `post:${postId}`;
+const current = nodes.find((node) => node.id === currentId && node.kind === "post");
+const referrers = new Set(
+	edges
+		.filter((edge) => edge.kind === "reference" && edge.target === currentId)
+		.map((edge) => edge.source),
+);
+const sources = nodes.filter(
+	(node) => node.kind === "post" && node.id !== currentId && referrers.has(node.id),
+);
+---
+
+{current && (
+	<nav class="post-backlinks" aria-label={i18n(I18nKey.graphTitle)} data-pagefind-ignore>
+		{sources.length > 0 && (
+			<>
+				<h2>{i18n(I18nKey.graphBacklinks)}</h2>
+				<ul>
+					{sources.map((source) => (
+						<li><a class="m3-state-layer" href={source.url}>{source.title}</a></li>
+					))}
+				</ul>
+			</>
+		)}
+		<a class="graph-link m3-state-layer" href={url("/graph/")}>{i18n(I18nKey.graphView)}</a>
+	</nav>
+)}
+
+<style>
+	.post-backlinks {
+		margin-block: var(--m3e-space-4) var(--m3e-space-6);
+		padding-block-start: var(--m3e-space-3);
+		border-block-start: 1px solid var(--outline-variant);
+		color: var(--on-surface);
+	}
+
+	h2 {
+		margin-block-end: var(--m3e-space-2);
+		font: var(--m3e-type-title-medium);
+	}
+
+	ul {
+		margin-block-end: var(--m3e-space-2);
+	}
+
+	a {
+		display: inline-block;
+		max-inline-size: 100%;
+		padding-block: var(--m3e-space-1);
+		border-radius: var(--shape-corner-xs);
+		color: var(--primary);
+		font: var(--m3e-type-body-medium);
+		overflow-wrap: anywhere;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		--m3e-focus-outline: var(--primary);
+	}
+
+	.graph-link {
+		font: var(--m3e-type-label-large);
+	}
+</style>

@@ -1,5 +1,5 @@
 ---
-title: 给 ES 和 NQ 图表加一层期权数据
+title: ES 与 NQ 的期权关键位
 published: 2026-12-03
 description: 从期权报价和成交计算 C1、P1 与 0 Gamma，将指数点位映射到 ATAS X 的期货图表。
 category: 工程
@@ -52,26 +52,26 @@ $$
 
 C1 是正分最高的行权价，P1 是负分最低的行权价。报价与模型输入相同的情况下，新增 Put 成交会拉低该行权价的分数。排名是否变化取决于它与其他行权价的分差。
 
-0 Gamma 要求解整条链的过零点。引擎固定每个行权价的隐波和当分钟的成交量，用不同的候选指数价重新计算 Gamma。为处理临近到期的反解，搜索用的隐波以至少一天的期限反解，重算 Gamma 时仍用实际剩余期限。
+计算 0 Gamma 时，引擎只纳入行权价筛选范围内、有有效隐波和累计成交量的合约。它固定各合约的隐波和截至该分钟的累计成交量，用不同的候选指数价重新计算 Gamma。为处理临近到期的反解，搜索用的隐波以至少一天的期限反解，重算 Gamma 时仍用实际剩余期限。
 
 $$
 H_t(x) = x^2\sum_i s_i V_{i,t}\Gamma_i(x),
 \qquad H_t(x_0)=0.
 $$
 
-引擎在现价附近以 1 点为步长搜索变号区间，做线性插值。有多个过零点时取离参考价最近的一个，搜索范围内没有变号就留空。假设在指数价 7,400 和 7,401 处，曲线值分别是 −3 和 +1，插值得到的 0 Gamma 是 7,400.75。若期货基差是 +18.25，图上的位置就是 7,419.00。基差默认取最近五个分钟点内有效的「期货价格减指数参考价」样本的中位数。 [计算与排名](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/engine/core.py) · [基差实现](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/plugin/src/Core/BasisAndLabels.cs)
+常规盘和 ES 隔夜都在指数参考价附近以 1 点为步长搜索变号区间，再做线性插值。有多个过零点时取离参考价最近的一个，搜索范围内没有变号就留空。假设在指数价 7,400 和 7,401 处，曲线值分别是 −3 和 +1，插值得到的 0 Gamma 是 7,400.75。若期货基差是 +18.25，图上的位置就是 7,419.00。基差默认取最近五个分钟点内有效的「期货价格减指数参考价」样本的中位数。 [计算与排名](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/engine/core.py) · [基差实现](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/plugin/src/Core/BasisAndLabels.cs)
 
 ## NQ 盘前估算
 
-引擎从前一交易日的报价和成交重建当前最近到期的期权链，已经到期的合约排除在外。盘前每分钟用新的剩余期限重算候选根。权重先用归一化的成交量，待未平仓量发布后，再加上单独归一化的未平仓量。
+引擎从前一交易日的报价和成交重建当前最近到期的期权链，已经到期的合约排除在外。NQ 盘前以 4 个指数点为搜索步长，每分钟按当时的剩余期限重算候选根。权重先用归一化的成交量，待未平仓量发布后，再加上单独归一化的未平仓量。
 
-插件用 NQ 相对于源快照切点的价格变化来移动参考价，再选离参考价最近的候选根。把参考价和根都换到期货坐标后，记作 A 和 R。图上的估算价为
+插件用 NQ 相对于源快照切点的价格变化来移动参考价，再选离参考价最近的候选根。把参考价和根都换到期货坐标后，记作 A 和 R。有有效候选根时，图上的估算价为
 
 $$
 \widehat{Z}_t = A_t + w(R_t-A_t).
 $$
 
-权重从 0、0.25、0.5、0.75、1 中选。每个有记录的交易日，用开盘后 15 分钟内第一个有效的常规盘 0 Gamma 计算绝对误差。下一交易日只用过去最多 30 个有效样本选出累计误差最小的权重，样本少于 15 个时用 0.5。夜间 NQ 移动时，参考价 A 随之移动，也可能选中另一条根。 [盘前候选根](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/engine/premarket.py) · [权重校准](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/plugin/src/Core/NqGammaCalibration.cs)
+使用校准模型时，某分钟没有有效候选根，插件就用该分钟的参考价 A。权重从 0、0.25、0.5、0.75、1 中选。每个有记录的交易日，用开盘后 15 分钟内第一个有效的常规盘 0 Gamma 计算绝对误差。下一交易日只用过去最多 30 个有效样本选出累计误差最小的权重，样本少于 15 个时用 0.5。夜间 NQ 移动时，参考价 A 随之移动，也可能选中另一条根。 [盘前候选根](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/engine/premarket.py) · [权重校准](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/plugin/src/Core/NqGammaCalibration.cs)
 
 ## 断线和历史补数
 

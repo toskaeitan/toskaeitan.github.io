@@ -23,7 +23,7 @@ export function resolveFooterDates(
 	launchedAt: string,
 	commitDate: string,
 	activityDates: (Date | string | null | undefined)[],
-	now = Date.now(),
+	now: number = Date.now(),
 ): { days: number; updatedAt: string } {
 	const launched = Date.parse(launchedAt);
 	const dates = [launchedAt, commitDate, ...activityDates]

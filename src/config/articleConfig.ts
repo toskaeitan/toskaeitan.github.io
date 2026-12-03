@@ -5,6 +5,15 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  * 文章详情页配置。
  */
 export const articleConfig: ArticleConfig = withUserConfig("article", {
+	graph: {
+		enable: true,
+		colorHues: {
+			线性代数: 170,
+			统计学: 290,
+			数学: 72,
+			工程: 235,
+		},
+	},
 	lastUpdated: {
 		// 关闭后不渲染最后更新提示。
 		enable: true,

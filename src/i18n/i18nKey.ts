@@ -13,6 +13,18 @@ enum I18nKey {
 	readingPreviewTitle = "readingPreviewTitle",
 	readingPreviewNotice = "readingPreviewNotice",
 
+	graphTitle = "graphTitle",
+	graphGroups = "graphGroups",
+	graphReferences = "graphReferences",
+	graphMembership = "graphMembership",
+	graphZoomIn = "graphZoomIn",
+	graphZoomOut = "graphZoomOut",
+	graphReset = "graphReset",
+	graphArticles = "graphArticles",
+	graphEmpty = "graphEmpty",
+	graphBacklinks = "graphBacklinks",
+	graphView = "graphView",
+
 	home = "home",
 	notFound = "notFound",
 	notFoundTitle = "notFoundTitle",

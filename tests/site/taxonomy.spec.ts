@@ -53,7 +53,7 @@ test.describe("分类索引页 /categories/", () => {
 			.filter({ hasText: "Guides" })
 			.click();
 		await expect(page).toHaveURL(/[?&]category=Guides/);
-		await expect(page.locator("#category-bar-region")).toBeVisible();
+		await expect(page.locator("#category-bar-region")).toHaveCount(0);
 		await expect(
 			page.locator('widget-layout[data-id="categories"]'),
 		).toBeVisible();

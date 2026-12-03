@@ -1,0 +1,17 @@
+---
+import PostGraph from "@components/organisms/PostGraph.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getPublishedPostGraph } from "@utils/post-graph";
+import { articleConfig } from "@/config";
+
+if (!articleConfig.graph?.enable) return Astro.redirect("/404/");
+
+const graph = await getPublishedPostGraph(Astro.site ?? Astro.url);
+const title = i18n(I18nKey.graphTitle);
+---
+
+<MainGridLayout title={title} page="graph">
+	<PostGraph nodes={graph.nodes} edges={graph.edges} colorHues={articleConfig.graph?.colorHues ?? {}} client:load />
+</MainGridLayout>

@@ -1,102 +1,109 @@
 ---
-title: 用米字图记三角函数的积化和差与和差化积
+title: 三角函数积化和差与和差化积
 published: 2026-12-03
 publishedAt: 2026-12-03T16:54:00+08:00
-description: 米字图的四条线对应八条三角恒等式。沿线读出函数，再补上系数、和角与差角。
+description: 四条积化和差公式、四条和差化积公式，以及米字图口诀和半和、半差的推导。
 category: 数学
 tags: [三角函数]
 draft: false
 lang: zh_CN
 ---
 
-米字图的每条线都可以来回读。从乘积的一端出发，读出来的是积化和差公式。从另一端出发，同一条线就给出和差化积公式。
+积化和差把两个三角函数的乘积改写为和或差，和差化积则反向改写为乘积。公式对任意实数角成立，用于积分、求导时通常采用弧度制。
 
-## 米字图怎么读
+## 积化和差
 
-![米字图的四组对应关系：左下的 sc 对右上的 s+s，左侧的 cs 对右侧的 s−s，左上的 cc 对右下的 c+c，顶部的 ss 对底部的 c−c。竖轴的系数为负。](/images/posts/trig-mnemonic.svg)
+### 正弦乘余弦
+
+$$
+\sin(\alpha)\cos(\beta)
+=\frac{1}{2}\left[\sin(\alpha+\beta)+\sin(\alpha-\beta)\right]
+$$
+
+### 余弦乘正弦
+
+$$
+\cos(\alpha)\sin(\beta)
+=\frac{1}{2}\left[\sin(\alpha+\beta)-\sin(\alpha-\beta)\right]
+$$
+
+### 余弦乘余弦
+
+$$
+\cos(\alpha)\cos(\beta)
+=\frac{1}{2}\left[\cos(\alpha+\beta)+\cos(\alpha-\beta)\right]
+$$
+
+### 正弦乘正弦
+
+$$
+\sin(\alpha)\sin(\beta)
+=-\frac{1}{2}\left[\cos(\alpha+\beta)-\cos(\alpha-\beta)\right]
+$$
+
+最后一条也可以写成“差角余弦减和角余弦”，此时前面的系数为正二分之一。
+
+## 和差化积
+
+### 正弦之和
+
+$$
+\sin(\alpha)+\sin(\beta)
+=2\sin\left(\frac{\alpha+\beta}{2}\right)\cos\left(\frac{\alpha-\beta}{2}\right)
+$$
+
+### 正弦之差
+
+$$
+\sin(\alpha)-\sin(\beta)
+=2\cos\left(\frac{\alpha+\beta}{2}\right)\sin\left(\frac{\alpha-\beta}{2}\right)
+$$
+
+### 余弦之和
+
+$$
+\cos(\alpha)+\cos(\beta)
+=2\cos\left(\frac{\alpha+\beta}{2}\right)\cos\left(\frac{\alpha-\beta}{2}\right)
+$$
+
+### 余弦之差
+
+$$
+\cos(\alpha)-\cos(\beta)
+=-2\sin\left(\frac{\alpha+\beta}{2}\right)\sin\left(\frac{\alpha-\beta}{2}\right)
+$$
+
+## 米字图记忆法
+
+![三角函数米字图，四条线分别连接乘积与对应的和或差。](/images/posts/trig-mnemonic.svg)
 
 > 同线互化，纵轴负号，化积乘二，化差减半。
 
-图中 s 表示正弦，c 表示余弦。沿一条直线穿过中心，两端就是一组公式。从乘积读到和差，先写两角之和，再写两角之差，系数取二分之一。反向读，第一个因子取两角之和的一半，第二个取两角之差的一半，系数取二。
+图中 s 表示正弦，c 表示余弦，省略了角度。沿竖轴从两个余弦之差读到两个正弦的乘积，系数为负二。反向读，系数为负二分之一。
 
-从竖轴底端的余弦之差往上读，顶端的 ss 表示两个正弦相乘。化积乘二，再添上竖轴的负号。以 3x 和 x 为例，和的一半是 2x，差的一半是 x。
+## 半和与半差的推导
 
-$$
-\cos(3x)-\cos x=-2\sin(2x)\sin x
-$$
-
-## 四条线，八条公式
-
-每组第一式是积化和差，第二式是和差化积。差角始终用第一个角减第二个角。公式对任意实数角都成立，用于积分或求导时通常采用弧度制。
-
-### 左下到右上 · 正弦乘余弦
+令和差化积右侧的两个角分别为 u 和 v。
 
 $$
-\sin a\cos b
-=\frac{1}{2}\left[\sin(a+b)+\sin(a-b)\right]
+u=\frac{\alpha+\beta}{2},\qquad v=\frac{\alpha-\beta}{2}
 $$
 
-$$
-\sin a+\sin b
-=2\sin\left(\frac{a+b}{2}\right)\cos\left(\frac{a-b}{2}\right)
-$$
-
-### 横线 · 余弦乘正弦
+两角相加、相减，分别还原原来的两个角。
 
 $$
-\cos a\sin b
-=\frac{1}{2}\left[\sin(a+b)-\sin(a-b)\right]
+u+v=\alpha,\qquad u-v=\beta
 $$
 
-$$
-\sin a-\sin b
-=2\cos\left(\frac{a+b}{2}\right)\sin\left(\frac{a-b}{2}\right)
-$$
+把积化和差第一条的角换成 u 和 v，再将两边乘以 2，就得到正弦之和的和差化积公式。其余三条也按相同方式得到，因此八条公式可以按四组互相推回。
 
-### 左上到右下 · 余弦乘余弦
+## 易错点
 
-$$
-\cos a\cos b
-=\frac{1}{2}\left[\cos(a+b)+\cos(a-b)\right]
-$$
+1. **差角顺序固定。**上文始终采用第一个角减第二个角。反过来写时，正弦会变号，余弦不变。
+2. **负号取决于排列。**正弦乘正弦若改写成“差角余弦减和角余弦”，整体负号就消失。口诀的“纵轴负号”对应上文固定顺序。
+3. **乘积中的角有先后。**和差化积右侧第一个函数取和的一半，第二个函数取差的一半。因此，正弦之差对应“余弦乘正弦”。
 
-$$
-\cos a+\cos b
-=2\cos\left(\frac{a+b}{2}\right)\cos\left(\frac{a-b}{2}\right)
-$$
+## 相关内容
 
-### 竖线 · 正弦乘正弦
-
-$$
-\sin a\sin b
-=-\frac{1}{2}\left[\cos(a+b)-\cos(a-b)\right]
-$$
-
-$$
-\cos a-\cos b
-=-2\sin\left(\frac{a+b}{2}\right)\sin\left(\frac{a-b}{2}\right)
-$$
-
-竖轴第一式按“和角余弦减差角余弦”的顺序写，所以括号外有负号。若写成“差角余弦减和角余弦”，括号外的系数就变为正二分之一。
-
-## 为什么反过来要取一半
-
-已知两个角 a 和 b，要倒推出乘积中的两个角 u 和 v，可以取
-
-$$
-u=\frac{a+b}{2},\qquad v=\frac{a-b}{2}
-$$
-
-相加还原 a，相减还原 b。
-
-$$
-u+v=a,\qquad u-v=b
-$$
-
-例如，把 u 和 v 代入“正弦乘余弦”这一式，两边乘以 2，便得到
-
-$$
-2\sin u\cos v=\sin a+\sin b
-$$
-
-从右往左看，就是两个正弦相加的和差化积公式。其余三条线也用同一组半和、半差。
+- 基础公式速查涵盖有限求和、幂和与代数公式。
+- 遇到三角函数乘积的积分，可以先积化和差，再逐项积分。

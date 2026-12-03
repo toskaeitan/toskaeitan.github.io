@@ -1,5 +1,11 @@
 /** 文章详情页配置。 */
 export interface ArticleConfig {
+	/** 全站文章图谱和文章末尾的反向链接。 */
+	graph?: {
+		enable: boolean;
+		/** 按图例名称固定 OKLCH 色相（度数）。 */
+		colorHues?: Record<string, number>;
+	};
 	lastUpdated: {
 		/** 是否显示文章最后更新提示。 */
 		enable: boolean;

@@ -1,5 +1,6 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { articleConfig } from "@/config/articleConfig";
 import { aboutConfig } from "@/config/aboutConfig";
 import { albumsConfig } from "@/config/albumsConfig";
 import { animeConfig } from "@/config/animeConfig";
@@ -122,6 +123,12 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		icon: "material-symbols:auto-stories-outline-rounded",
 		pageKey: "series",
 	},
+	Graph: {
+		name: i18n(I18nKey.graphTitle),
+		url: "/graph/",
+		icon: "material-symbols:hub-outline-rounded",
+		pageKey: "graph",
+	},
 	About: {
 		name: i18n(I18nKey.about),
 		url: "/about/",
@@ -143,6 +150,7 @@ const defaultNavBarConfig: NavBarConfig = {
 		LinkPresets.Moments,
 		LinkPresets.Projects,
 		LinkPresets.Series,
+		LinkPresets.Graph,
 		LinkPresets.Archive,
 		{
 			name: i18n(I18nKey.more),
@@ -181,6 +189,7 @@ const unavailableFeatureRoutes: ReadonlySet<string> = new Set([
 	...(gamesConfig.enable ? [] : ["/games"]),
 	...(timelineConfig.enable ? [] : ["/timeline"]),
 	...(aboutConfig.enable ? [] : ["/about"]),
+	...(articleConfig.graph?.enable ? [] : ["/graph"]),
 	...(seriesConfig.enable ? [] : ["/series"]),
 ]);
 
