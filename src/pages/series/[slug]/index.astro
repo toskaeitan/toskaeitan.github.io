@@ -56,11 +56,7 @@ const members: SeriesMemberInput[] = posts
 	}));
 const ordered = orderSeriesMembers(members);
 
-const statusLabel =
-	series.data.status === "completed"
-		? i18n(I18nKey.seriesStatusCompleted)
-		: i18n(I18nKey.seriesStatusOngoing);
-const subtitle = `${statusLabel} · ${ordered.length} ${i18n(I18nKey.postsCount)}`;
+const subtitle = `${ordered.length} ${i18n(I18nKey.postsCount)}`;
 ---
 
 <MainGridLayout title={series.data.title} description={subtitle} page="series">

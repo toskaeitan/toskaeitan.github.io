@@ -1,7 +1,7 @@
 ---
 /**
  * 系列索引页：全部系列的总览入口。系列是文章之上的概念，
- * 每个系列一张通栏大卡片：图标 + 名称 + 状态徽标 + 篇数/最近更新/默认分类 +
+ * 每个系列一张通栏大卡片：图标 + 名称 + 篇数/最近更新/默认分类 +
  * 总览摘要；整卡点击进入系列页（/series/<slug>/）。
  */
 import Card from "@components/atoms/display/Card.svelte";
@@ -25,7 +25,6 @@ import { getSeriesUrl } from "@utils/url-utils";
 interface SeriesIndexItem {
 	slug: string;
 	title: string;
-	status: "ongoing" | "completed";
 	count: number;
 	latest: Date | null;
 	/** 系列默认分类（可空） */
@@ -49,7 +48,6 @@ for (const [slug, entity] of catalog) {
 	items.push({
 		slug,
 		title: entity.data.title,
-		status: entity.data.status,
 		count: members.length,
 		latest,
 		category: entity.data.defaultCategory.trim(),
@@ -84,14 +82,6 @@ const pageDescription = seriesConfig.description
 						<div class="series-index__head">
 							<MetaIcon icon="material-symbols:auto-stories-outline-rounded" />
 							<span class="series-index__title">{item.title}</span>
-							<span
-								class="series-index__status"
-								data-series-status={item.status}
-							>
-								{item.status === "completed"
-									? i18n(I18nKey.seriesStatusCompleted)
-									: i18n(I18nKey.seriesStatusOngoing)}
-							</span>
 						</div>
 						<div class="series-index__meta">
 							<span>
@@ -160,26 +150,6 @@ const pageDescription = seriesConfig.description
 		white-space: nowrap
 		overflow: hidden
 		text-overflow: ellipsis
-
-	/* 状态 pill：M3 tonal 配对（与文章内系列卡同一套状态语言） */
-	&__status
-		margin-left: auto
-		flex-shrink: 0
-		display: inline-flex
-		align-items: center
-		padding: 0.125rem var(--m3e-space-2)
-		border-radius: var(--shape-corner-full)
-		font: var(--m3e-type-label-small)
-		font-weight: 600
-		white-space: nowrap
-
-		&[data-series-status="ongoing"]
-			background: var(--primary-container)
-			color: var(--on-primary-container)
-
-		&[data-series-status="completed"]
-			background: var(--surface-container-highest)
-			color: var(--on-surface-variant)
 
 	&__meta
 		display: flex

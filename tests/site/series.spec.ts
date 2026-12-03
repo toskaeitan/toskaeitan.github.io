@@ -46,7 +46,7 @@ test.describe("文章内系列块", () => {
 				"data-series-slug",
 				"markdown-syntax-guide",
 			);
-			await expect(card).toHaveAttribute("data-series-status", "completed");
+			await expect(card.locator(".series-card__status")).toHaveCount(0);
 
 			// 系列名是二级标题里的链接（与 Continue reading 同级）
 			const heading = card.getByRole("heading", { level: 2 });
@@ -169,16 +169,13 @@ test("系列详情页按 seriesOrder 排序并标注篇号", async ({ page }) =>
 	]);
 });
 
-test("系列索引页给出状态、篇数与默认分类", async ({ page }) => {
+test("系列索引页显示篇数与默认分类", async ({ page }) => {
 	await openSitePage(page, "/series/");
 	await expect(page.locator(".series-index__title")).toHaveText([
 		"Media Embeds",
 		"Markdown Syntax Guide",
 	]);
-	await expect(page.locator(".series-index__status")).toHaveText([
-		"Ongoing",
-		"Completed",
-	]);
+	await expect(page.locator(".series-index__status")).toHaveCount(0);
 	await expect(page.locator(".series-index__card").first()).toContainText(
 		"2 posts",
 	);

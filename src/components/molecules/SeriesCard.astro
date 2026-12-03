@@ -10,8 +10,7 @@ import { getPostUrlBySlug, getSeriesUrl } from "@utils/url-utils";
  * 视觉语言与它上方的 ArticleDiscovery 保持一致：不套容器背景
  * （DESIGN.md 禁止卡片套卡片 / 把卡片当通用分节外壳），用「图标 + 标题 + 横线」
  * 的 lane 标题建立分节，条目是「标题 + 元信息」的整行状态层链接。
- * 上一/下一篇沿用文章末尾全局 post-nav 的方向语言（箭头在外侧、hover 位移）；
- * 状态 pill 使用 M3 tonal 配对（与 GameCard 的状态语言一致）。
+ * 上一/下一篇沿用文章末尾全局 post-nav 的方向语言（箭头在外侧、hover 位移）。
  */
 interface Props {
 	context: SeriesPostContext;
@@ -22,10 +21,6 @@ const { context, class: className = "" } = Astro.props;
 
 // `seriesPart` 的 `{index}` / `{total}` 在 10 种语言中同名；这里给数字加粗
 const partMessage = i18n(I18nKey.seriesPart).split(/(\{index\}|\{total\})/g);
-const statusLabel =
-	context.status === "completed"
-		? i18n(I18nKey.seriesStatusCompleted)
-		: i18n(I18nKey.seriesStatusOngoing);
 
 const headingId = `series-card-title-${context.slug}`;
 // 相邻篇章与前/后位次一一对应，可直接由当前位置换算
@@ -59,7 +54,6 @@ if (context.next) {
 	class={`series-card${className ? ` ${className}` : ""}`}
 	data-series-card
 	data-series-slug={context.slug}
-	data-series-status={context.status}
 	aria-labelledby={headingId}
 >
 	<header class="series-card__head">
@@ -71,9 +65,6 @@ if (context.next) {
 				</a>
 			</h2>
 			<span class="series-card__rule" aria-hidden="true"></span>
-			<span class={`series-card__status series-card__status--${context.status}`}>
-				{statusLabel}
-			</span>
 		</div>
 		<p class="series-card__meta">
 			{partMessage.map((part) => {
@@ -153,7 +144,7 @@ if (context.next) {
 		min-width: 0
 		padding-inline: var(--m3e-space-3)
 
-	/* lane 标题：图标 + 标题 + 横线 + 状态，与 article-discovery__lane-title 同语言 */
+	/* lane 标题：图标 + 标题 + 横线，与 article-discovery__lane-title 同语言 */
 	&__lane
 		display: flex
 		align-items: center
@@ -186,26 +177,6 @@ if (context.next) {
 		min-width: var(--m3e-space-4)
 		height: 1px
 		background: var(--outline-variant)
-
-	/* 状态 pill：M3 tonal 配对（bg/fg 成对，对比度达标；与 GameCard 状态语言一致） */
-	&__status
-		display: inline-flex
-		align-items: center
-		flex-shrink: 0
-		padding: 0.125rem var(--m3e-space-2)
-		border-radius: var(--shape-corner-full)
-		font: var(--m3e-type-label-small)
-		font-weight: 600
-		white-space: nowrap
-
-		&--ongoing
-			background: var(--primary-container)
-			color: var(--on-primary-container)
-
-		/* 已完结是「沉淀」状态：用中性容器，避免抢走正文/续读的注意力 */
-		&--completed
-			background: var(--surface-container-highest)
-			color: var(--on-surface-variant)
 
 	&__meta
 		margin: 0
