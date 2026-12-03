@@ -80,4 +80,4 @@ $$
 
 Gamma、Vanna 等度量头寸对具体风险因子的二阶敏感度。计算组合 Greeks 时，需要把各合约的敏感度汇总到组合。把不同因子排成向量时，仍需核对单位、时间变量与持仓乘数。
 
-[二次型与正定矩阵](/posts/quadratic-forms-and-curvature/)说明海森矩阵的正定性怎样支持最小值判断。完整推导和练习见[矩阵求导规则与最小二乘](/posts/least-squares-normal-equations/)。
+[二次型与正定矩阵](/posts/quadratic-forms-and-curvature/)说明海森矩阵的正定性怎样支持最小值判断。残差平方和的求导过程见[矩阵求导规则与最小二乘](/posts/least-squares-normal-equations/)。
