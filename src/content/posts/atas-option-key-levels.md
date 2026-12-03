@@ -8,7 +8,7 @@ draft: false
 lang: zh_CN
 ---
 
-我用 SPXW 给 ES 图表画期权关键位，用 NDXP 给 NQ 画。Python 引擎每分钟计算一次关键位，ATAS X 指标再用同期的期货价格做基差换算。图上有三种数据口径。
+我用 SPXW 给 ES 图表画期权关键位，用 NDXP 给 NQ 画。Python 引擎每分钟计算一次关键位，ATAS X 指标再用同期的期货价格做基差换算。常规盘可以直接用当日成交的期权链。到了隔夜，ES 仍有 SPXW 数据，NQ 盘前用的却是从前一交易日推算的点位。
 
 | 时段 | 期权数据 |
 | --- | --- |
@@ -59,7 +59,9 @@ H_t(x) = x^2\sum_i s_i V_{i,t}\Gamma_i(x),
 \qquad H_t(x_0)=0.
 $$
 
-常规盘和 ES 隔夜都在指数参考价附近以 1 点为步长搜索变号区间，再做线性插值。有多个过零点时取离参考价最近的一个，搜索范围内没有变号就留空。假设在指数价 7,400 和 7,401 处，曲线值分别是 −3 和 +1，插值得到的 0 Gamma 是 7,400.75。若期货基差是 +18.25，图上的位置就是 7,419.00。基差默认取最近五个分钟点内有效的「期货价格减指数参考价」样本的中位数。 [计算与排名](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/engine/core.py) · [基差实现](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/plugin/src/Core/BasisAndLabels.cs)
+常规盘和 ES 隔夜都在指数参考价附近以 1 点为步长搜索变号区间，再做线性插值。有多个过零点时取离参考价最近的一个，搜索范围内没有变号就留空。假设在指数价 7,400 和 7,401 处，曲线值分别是 −3 和 +1，插值得到的 0 Gamma 是 7,400.75。
+
+若期货基差是 +18.25，图上的位置就是 7,419.00。基差默认取最近五个分钟点内有效的「期货价格减指数参考价」样本的中位数。 [计算与排名](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/engine/core.py) · [基差实现](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/plugin/src/Core/BasisAndLabels.cs)
 
 ## NQ 盘前估算
 
@@ -75,7 +77,7 @@ $$
 
 ## 断线和历史补数
 
-常规盘，两条链共用 Theta Terminal 的一条行情连接。恢复时，历史接口按成交时间和合约补回逐笔成交及对应报价，分钟报价用于重建盘口状态。重算从已有的累计成交量接续，补回的成交会影响后续的累计量和关键位。收盘归档前按交易日检查应有的分钟点，半日市用提前收盘的时刻。缺点的版本继续补数，完整版本会保留。 [ThetaData 成交与报价](https://thetadata.net/docs/operations/option_history_trade_quote.html) · [分钟报价](https://thetadata.net/docs/operations/option_history_quote.html)
+常规盘，两条链共用 Theta Terminal 的一条行情连接。恢复时，历史接口按成交时间和合约补回逐笔成交及对应报价，分钟报价用于重建盘口状态。重算从已有的累计成交量接续，补回的成交会影响后续的累计量和关键位。收盘归档前按交易日检查应有的分钟点，半日市用提前收盘的时刻。若还有分钟数据缺失，引擎继续补取，同时保留已有的完整版本。 [ThetaData 成交与报价](https://thetadata.net/docs/operations/option_history_trade_quote.html) · [分钟报价](https://thetadata.net/docs/operations/option_history_quote.html)
 
 ES 隔夜还检查每分钟的合约报价记录数。假设该分钟应收到六张合约的报价记录，重复传来的同一张只算一次。如果只有四张，就将该分段留待补取。报价记录齐全之后，仍须有可用的 Call/Put 配对才能得到指数参考价。 [隔夜校验](https://github.com/toskaeitan/ATAS-Option-KeyLevels/blob/main/engine/overnight.py)
 
