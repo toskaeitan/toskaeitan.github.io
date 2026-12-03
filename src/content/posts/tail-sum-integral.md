@@ -6,6 +6,8 @@ category: 数学
 tags: [概率论]
 draft: false
 lang: zh_CN
+series: statistics
+seriesOrder: 2
 ---
 
 ## 一、示性函数
