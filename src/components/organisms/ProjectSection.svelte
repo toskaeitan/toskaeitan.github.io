@@ -1,5 +1,5 @@
 <script lang="ts">
-/** 项目页主体（有机体）：实时搜索 + 按分类筛选（带 LoadingIndicator 过渡） + 瀑布流瓷砖网格。 */
+/** 项目页主体（有机体）：实时搜索 + 按分类筛选（带 LoadingIndicator 过渡） + 等高项目网格。 */
 import Chips from "@components/atoms/action/Chips.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
@@ -9,7 +9,6 @@ import ProjectCard from "@components/molecules/ProjectCard.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
-import { packMasonry, setupMasonry } from "@utils/masonry";
 import { onMount } from "svelte";
 import type { ProjectCategory, ProjectItem } from "@/types/projectsConfig";
 
@@ -28,7 +27,6 @@ let {
 let query = $state("");
 let selectedCategory = $state("");
 let initialized = false;
-let gridEl: HTMLElement | undefined = $state();
 
 /** 筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表 stagger 揭幕 */
 type FilterPhase = "idle" | "loading" | "out";
@@ -93,32 +91,17 @@ $effect(() => {
 	);
 });
 
-/** 瀑布流：复用文章列表的最短列打包（utils/masonry.ts）。
- * 有封面/无封面卡片高度天然混合，span 行数消除列间空洞；
- * ResizeObserver 处理换列数，过滤后的子项重建由 $effect 重排。 */
 onMount(() => {
 	const params = new URLSearchParams(window.location.search);
 	selectedCategory = params.get("category") || "";
 	query = params.get("q") || "";
 	initialized = true;
 
-	if (!gridEl) return;
-	const grid = gridEl;
-	setupMasonry(grid);
-	document.fonts?.ready.then(() => packMasonry(grid)).catch(() => {});
 	return () => {
 		phaseTimers.forEach(clearTimeout);
 	};
 });
 
-$effect(() => {
-	// 依赖 filteredItems 与 phase：过滤完成回到 idle 状态后重新打包
-	filteredItems;
-	if (phase === "idle" && gridEl) {
-		const grid = gridEl;
-		requestAnimationFrame(() => packMasonry(grid));
-	}
-});
 </script>
 
 <Card color="var(--card-bg)" radius="l" class="projects-section px-8 py-6">
@@ -192,7 +175,6 @@ $effect(() => {
 			<div
 				class="projects-section__grid"
 				aria-live="polite"
-				bind:this={gridEl}
 			>
 				{#each filteredItems as project, index (project.key)}
 					<ProjectCard {project} delay={Math.min(index, 7) * 45} />
@@ -314,16 +296,9 @@ $effect(() => {
 		gap: 0.75rem
 		margin-top: 1.25rem
 
-		/* 瀑布流：仅 ≥md（本断点内即使只排得下 1 列，packMasonry 也会写
-		   grid-row-end span，否则卡片只占 1 行 8px 会重叠）。
-		   约定与 PostPage/masonry.ts 同步：auto-rows 8px、row-gap 0、
-		   行距 16px 烘焙进 span（column-gap 与 ROW_GAP 同值） */
 		@media (min-width: bp-md)
 			grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr))
-			align-items: start
-			grid-auto-rows: 8px
-			row-gap: 0
-			column-gap: var(--m3e-space-4)
+			gap: var(--m3e-space-4)
 
 /* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
 @keyframes project-loading-out

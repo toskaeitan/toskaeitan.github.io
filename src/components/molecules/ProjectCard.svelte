@@ -261,6 +261,7 @@ const showLogo = $derived(Boolean(project.logo) && !logoFailed);
 	&--without-cover &__body
 		display: grid
 		grid-template-columns: minmax(0, 1fr) auto
+		grid-template-rows: auto 1fr auto
 		gap: 0.75rem 1rem
 		padding: 1.125rem 1.25rem
 
@@ -275,7 +276,7 @@ const showLogo = $derived(Boolean(project.logo) && !logoFailed);
 		align-self: center
 
 	&--without-cover &__actions
-		align-self: center
+		align-self: end
 		justify-content: flex-end
 		margin-top: 0
 		padding-top: 0
@@ -283,6 +284,7 @@ const showLogo = $derived(Boolean(project.logo) && !logoFailed);
 	@media (max-width: 27.5rem)
 		&--without-cover &__body
 			grid-template-columns: minmax(0, 1fr)
+			grid-template-rows: auto
 
 		&--without-cover &__header,
 		&--without-cover &__summary

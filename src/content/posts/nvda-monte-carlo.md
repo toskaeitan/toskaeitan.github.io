@@ -3,6 +3,8 @@ title: 英伟达股价模拟与欧式看涨期权定价
 published: 2026-12-06
 description: 以 2026 年 11 月 4 日为估值日，模拟英伟达股价，用蒙特卡洛法和 Black–Scholes 公式给同一份欧式看涨期权定价，并与 12 月 4 日的实际收盘价比对。
 category: 金融
+series: quantitative-practice
+seriesOrder: 1
 tags: [期权定价, 蒙特卡洛, 波动率]
 lang: zh_CN
 draft: false

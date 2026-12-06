@@ -3,6 +3,8 @@ title: 沪深300的隐含波动率曲面
 published: 2026-12-06
 description: 根据 2026 年 12 月 4 日沪深300股指期权的结算价，反解六个到期月、78 个合约的年化隐含波动率。
 category: 金融
+series: quantitative-practice
+seriesOrder: 2
 tags: [沪深300, 隐含波动率, 股指期权]
 lang: zh_CN
 draft: false
