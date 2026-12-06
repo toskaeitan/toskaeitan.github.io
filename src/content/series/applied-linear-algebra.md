@@ -1,5 +1,5 @@
 ---
-title: 矩阵求导、最小二乘与组合方差
+title: 线性代数
 status: completed
 defaultCategory: 数学
 ---
