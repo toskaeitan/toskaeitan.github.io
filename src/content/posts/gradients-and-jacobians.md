@@ -8,7 +8,7 @@ tags: [线性代数, 矩阵求导]
 lang: zh_CN
 draft: false
 series: applied-linear-algebra
-seriesOrder: 2
+seriesOrder: 1
 ---
 
 同一个标量函数对向量求导，一本书把结果写成一列，另一本却写成一行。差别在偏导数怎么排。沿用列梯度的约定，可以从微分直接看出链式法则里的转置是从哪里来的。

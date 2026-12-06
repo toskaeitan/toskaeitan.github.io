@@ -8,7 +8,7 @@ tags: [线性代数, 矩阵求导, 最优化, 计量经济学]
 lang: zh_CN
 draft: false
 series: applied-linear-algebra
-seriesOrder: 1
+seriesOrder: 3
 ---
 
 对最小二乘的残差平方和求导，有两种算法。保留残差的写法，链式法则只用一次；把平方和展开，则能看清回归式里的每个矩阵为什么出现在那个位置。

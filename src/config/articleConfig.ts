@@ -8,8 +8,8 @@ export const articleConfig: ArticleConfig = withUserConfig("article", {
 	graph: {
 		enable: true,
 		colorHues: {
-			线性代数: 170,
-			统计学: 290,
+			"矩阵求导、最小二乘与组合方差": 170,
+			期望与矩的计算: 290,
 			数学: 72,
 			工程: 235,
 		},

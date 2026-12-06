@@ -8,7 +8,7 @@ tags: [线性代数, 矩阵求导]
 lang: zh_CN
 draft: false
 series: applied-linear-algebra
-seriesOrder: 3
+seriesOrder: 2
 ---
 
 最小二乘里，把梯度设为零就能找到一组最优系数；要说这组系数是唯一的，还得看损失函数有没有平坦的方向。这个区别可以直接从二次型看出来。
