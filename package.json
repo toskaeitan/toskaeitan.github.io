@@ -90,13 +90,13 @@
 		"d3-force": "3.0.0",
 		"d3-selection": "3.0.0",
 		"d3-zoom": "3.0.0",
-		"hast-util-from-html": "2.0.3",
+		"hast-util-from-html": "2.1.0",
 		"hastscript": "^9.0.3",
-		"katex": "0.18.10",
+		"katex": "0.19.1",
 		"lxgw-wenkai-screen-webfont": "^1.7.0",
 		"markdown-it": "^15.0.3",
 		"mdast-util-to-string": "^4.0.0",
-		"mermaid": "^12.3.0",
+		"mermaid": "^12.4.1",
 		"oddmisc": "^1.2.11",
 		"overlayscrollbars": "^2.17.0",
 		"pagefind": "^1.6.0",
@@ -115,8 +115,8 @@
 		"sanitize-html": "^2.18.1",
 		"sharp": "^0.35.5",
 		"stylus": "^0.64.0",
-		"subset-font": "2.9.0",
-		"svelte": "^5.57.3",
+		"subset-font": "2.10.0",
+		"svelte": "^5.60.2",
 		"tailwindcss": "^4.3.4",
 		"typescript": "^6.0.3",
 		"unified": "11.0.5",
@@ -124,12 +124,12 @@
 		"yaml": "^2.9.1"
 	},
 	"devDependencies": {
-		"@astrojs/ts-plugin": "^1.10.12",
+		"@astrojs/ts-plugin": "^1.11.0",
 		"@axe-core/playwright": "^4.14.0",
-		"@biomejs/biome": "2.5.15",
+		"@biomejs/biome": "2.6.10",
 		"@lhci/cli": "0.16.0",
-		"@playwright/test": "^1.64.1",
-		"@rollup/plugin-yaml": "^5.0.1",
+		"@playwright/test": "^1.65.2",
+		"@rollup/plugin-yaml": "^5.1.0",
 		"@swup/scroll-plugin": "4.0.0",
 		"@types/d3-force": "3.0.10",
 		"@types/d3-selection": "3.0.12",
@@ -142,7 +142,7 @@
 		"esbuild": "^0.28.2",
 		"jsonc-parser": "^3.3.1",
 		"svelte-check": "4.7.8",
-		"vite": "^8.3.6"
+		"vite": "^8.4.2"
 	},
 	"engines": {
 		"node": ">=26.13.0"
