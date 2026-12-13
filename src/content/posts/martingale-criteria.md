@@ -163,7 +163,7 @@ $$
 
 ## BSM 模型中的折现价格
 
-在[《BSM 方程的两种解法》](/posts/bsm-european-options/)中，Feynman–Kac 定理给出了期权价格的条件期望表示。这里直接检验折现价格的鞅性质。
+在[《BSM 方程》](/posts/bsm-european-options/)中，Feynman–Kac 定理给出了期权价格的条件期望表示。这里直接检验折现价格的鞅性质。
 
 无股利股票在风险中性测度 Q 下的漂移率等于常数无风险利率 r。设期权价格函数为 V，以下用下标 S 表示对股价求偏导。
 

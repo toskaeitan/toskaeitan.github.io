@@ -1,5 +1,5 @@
 ---
-title: BSM 方程的两种解法
+title: BSM 方程
 published: 2026-12-14
 description: 用热核卷积和 Feynman–Kac 定理分别求解 BSM 方程，推导无股利股票的欧式看涨和看跌期权价格。
 category: 金融
