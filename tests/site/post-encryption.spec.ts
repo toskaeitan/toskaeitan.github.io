@@ -162,11 +162,7 @@ test.describe("文章加密交互与解密流", () => {
 		const formula = page.locator(".katex-display").first();
 		await formula.scrollIntoViewIfNeeded();
 		await expect(formula).toHaveAttribute("data-scrollbar-initialized", "true");
-		expect(
-			await formula.evaluate((element) =>
-				Boolean(element.closest(".katex-display-container")),
-			),
-		).toBe(true);
+		await expect(formula).toHaveCSS("overflow-x", "auto");
 
 		const copyButton = page.locator(".markdown-content .copy-btn").first();
 		await copyButton.click();

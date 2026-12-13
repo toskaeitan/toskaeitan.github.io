@@ -267,12 +267,8 @@ test.describe("MDX Support and M3E Integration", () => {
 
 		const formula = page.locator(".katex-display").first();
 		await formula.scrollIntoViewIfNeeded();
-		const formulaContainer = page
-			.locator(".katex-display-container:has(.katex-display)")
-			.first();
-		await expect(formulaContainer).toBeAttached();
-		await expect(formulaContainer).toHaveCSS("max-width", /.+/);
-		const formulaFits = await formulaContainer.evaluate(
+		await expect(formula).toHaveCSS("overflow-x", "auto");
+		const formulaFits = await formula.evaluate(
 			(element) =>
 				element.getBoundingClientRect().right <=
 				(element.parentElement?.getBoundingClientRect().right ?? 0) + 1,
