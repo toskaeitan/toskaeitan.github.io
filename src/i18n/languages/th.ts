@@ -293,6 +293,9 @@ export const th: Translation = {
 	[Key.tagsViewAll]: "ดูแท็กทั้งหมด",
 
 	[Key.author]: "ผู้เขียน",
+	[Key.postFirstPublished]: "เผยแพร่ครั้งแรก",
+	[Key.postLastModified]: "อัปเดตล่าสุด",
+	[Key.beijingTime]: "เวลาปักกิ่ง",
 	[Key.publishedAt]: "เผยแพร่เมื่อ",
 	[Key.lastUpdatedNotice]: "อัปเดตล่าสุดเมื่อ {date} ผ่านมาแล้ว {days} วัน",
 	[Key.lastUpdatedWarning]: "เนื้อหาบางส่วนอาจล้าสมัย",

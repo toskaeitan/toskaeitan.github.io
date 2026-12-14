@@ -306,6 +306,9 @@ export const tr: Translation = {
 	[Key.tagsViewAll]: "Tüm etiketleri gör",
 
 	[Key.author]: "Yazar",
+	[Key.postFirstPublished]: "İlk yayın",
+	[Key.postLastModified]: "Son güncelleme",
+	[Key.beijingTime]: "Pekin saati",
 	[Key.publishedAt]: "Yayınlanma:",
 	[Key.lastUpdatedNotice]: "Son güncelleme: {date}, {days} gün önce",
 	[Key.lastUpdatedWarning]: "Bazı içerikler güncelliğini yitirmiş olabilir",

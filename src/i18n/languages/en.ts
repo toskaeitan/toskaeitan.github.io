@@ -304,6 +304,9 @@ export const en: Translation = {
 	[Key.tagsViewAll]: "View all tags",
 
 	[Key.author]: "Author",
+	[Key.postFirstPublished]: "First published",
+	[Key.postLastModified]: "Last updated",
+	[Key.beijingTime]: "Beijing time",
 	[Key.publishedAt]: "Published at",
 	[Key.lastUpdatedNotice]: "Last updated on {date}, {days} days ago",
 	[Key.lastUpdatedWarning]: "Some content may be outdated",

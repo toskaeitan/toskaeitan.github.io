@@ -295,6 +295,9 @@ export const zh_TW: Translation = {
 	[Key.tagsViewAll]: "查看全部標籤",
 
 	[Key.author]: "作者",
+	[Key.postFirstPublished]: "首次發布",
+	[Key.postLastModified]: "最後更新",
+	[Key.beijingTime]: "北京時間",
 	[Key.publishedAt]: "發佈於",
 	[Key.lastUpdatedNotice]: "最後更新於 {date}，距今已過 {days} 天",
 	[Key.lastUpdatedWarning]: "部分內容可能已過時",

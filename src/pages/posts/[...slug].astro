@@ -22,7 +22,7 @@ import Icon from "@iconify/svelte";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { discoverArticles } from "@utils/article-discovery";
 import { resolveAsset } from "@utils/asset-utils";
-import { getPublishedInstant, getUpdatedInstant } from "@utils/content-date";
+import { postHistory } from "@utils/post-history";
 import {
 	getSeriesCatalog,
 	getSortedPosts,
@@ -175,9 +175,8 @@ const effectiveHeadings = isEncrypted ? [] : headings;
 const imageBasePath = entry.filePath
 	? path.relative(path.resolve("src"), path.dirname(entry.filePath))
 	: path.join("content/posts/", getDir(entry.id));
-const effectiveUpdatedDate = entry.data.updated ?? entry.data.published;
-const publishedInstant = getPublishedInstant(entry.data);
-const updatedInstant = getUpdatedInstant(entry.data);
+const dates = postHistory(entry.data, entry.filePath);
+const updatedInstant = dates.updated;
 const postCommentEnabled =
 	entry.data.comment !== false && Boolean(resolveCommentOptions(commentConfig));
 const lastUpdatedNotice = resolveLastUpdatedNoticeOptions(articleConfig);
@@ -213,12 +212,12 @@ const jsonLd = {
 		name: profileConfig.name,
 		url: Astro.site,
 	},
-	datePublished: entry.data.publishedAt
-		? publishedInstant.toISOString()
+	datePublished: dates.publishedAt
+		? dates.published.toISOString()
 		: formatDateToYYYYMMDD(entry.data.published),
-	dateModified: entry.data.updatedAt
+	dateModified: dates.updatedAt
 		? updatedInstant.toISOString()
-		: formatDateToYYYYMMDD(effectiveUpdatedDate),
+		: formatDateToYYYYMMDD(dates.updated),
 	inLanguage: entry.data.lang
 		? entry.data.lang.replace("_", "-")
 		: siteConfig.lang.replace("_", "-"),
@@ -282,8 +281,7 @@ const jsonLd = {
 				) : (
 					<PostMetadata
 						class="mb-5"
-						published={entry.data.published}
-						updated={entry.data.updated}
+						dates={dates}
 						tags={entry.data.tags}
 						category={entry.data.category}
 					></PostMetadata>

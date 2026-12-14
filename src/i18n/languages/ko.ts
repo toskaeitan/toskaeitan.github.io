@@ -303,6 +303,9 @@ export const ko: Translation = {
 	[Key.tagsViewAll]: "모든 태그 보기",
 
 	[Key.author]: "저자",
+	[Key.postFirstPublished]: "최초 게시",
+	[Key.postLastModified]: "최종 수정",
+	[Key.beijingTime]: "베이징 시간",
 	[Key.publishedAt]: "게시일",
 	[Key.lastUpdatedNotice]: "마지막 업데이트: {date} ({days}일 전)",
 	[Key.lastUpdatedWarning]: "일부 내용이 오래되었을 수 있습니다",

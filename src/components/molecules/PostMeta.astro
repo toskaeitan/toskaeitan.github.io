@@ -6,21 +6,21 @@ import PostMeta from "@components/atoms/blog/PostMeta.astro";
  */
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { formatCalendarDate, formatInstantDateTimeInSiteTimeZone } from "@utils/content-date";
+import type { postHistory } from "@utils/post-history";
+import MetaIcon from "@components/atoms/display/MetaIcon.astro";
 import { getCategoryUrl, getTagUrl } from "@utils/url-utils";
 
 interface Props {
 	class?: string;
-	published: Date;
-	updated?: Date;
+	dates: ReturnType<typeof postHistory>;
 	tags: string[];
 	category: string | null;
 	hideUpdateDate?: boolean;
 }
 const {
 	class: className,
-	published,
-	updated,
+	dates,
 	tags,
 	category,
 	hideUpdateDate = false,
@@ -30,15 +30,29 @@ const categoryLink = category
 	? { name: category, href: getCategoryUrl(category) }
 	: null;
 const tagLinks = tags.map((t) => ({ name: t.trim(), href: getTagUrl(t) }));
+const stamps = [
+	{ label: i18n(I18nKey.postFirstPublished), icon: "material-symbols:calendar-today-outline-rounded", date: dates.published, instant: dates.publishedAt },
+	{ label: i18n(I18nKey.postLastModified), icon: "material-symbols:edit-calendar-outline-rounded", date: dates.updated, instant: dates.updatedAt },
+];
 ---
 
-<PostMeta
-	class={className}
-	published={formatDateToYYYYMMDD(published)}
-	updated={updated ? formatDateToYYYYMMDD(updated) : undefined}
-	category={categoryLink}
-	tags={tagLinks}
-	hideUpdate={hideUpdateDate}
-	uncategorizedLabel={i18n(I18nKey.uncategorized)}
-	noTagsLabel={i18n(I18nKey.noTags)}
-/>
+<div class:list={["flex flex-col gap-2", className]}>
+	<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--on-surface-variant)]">
+		{stamps.slice(0, hideUpdateDate ? 1 : 2).map(({label, icon, date, instant}) => (
+			<span class="inline-flex flex-wrap items-center gap-2">
+				<MetaIcon icon={icon} />
+				{label}
+				<time datetime={instant?.toISOString() ?? formatCalendarDate(date)}>
+					{instant ? formatInstantDateTimeInSiteTimeZone(instant) : formatCalendarDate(date)}
+				</time>
+			</span>
+		))}
+		{dates.publishedAt || dates.updatedAt ? <span>{i18n(I18nKey.beijingTime)}</span> : null}
+	</div>
+	<PostMeta
+		category={categoryLink}
+		tags={tagLinks}
+		uncategorizedLabel={i18n(I18nKey.uncategorized)}
+		noTagsLabel={i18n(I18nKey.noTags)}
+	/>
+</div>

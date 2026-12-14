@@ -306,6 +306,9 @@ export const vi: Translation = {
 	[Key.tagsViewAll]: "Xem tất cả thẻ",
 
 	[Key.author]: "Tác giả",
+	[Key.postFirstPublished]: "Đăng lần đầu",
+	[Key.postLastModified]: "Cập nhật lần cuối",
+	[Key.beijingTime]: "Giờ Bắc Kinh",
 	[Key.publishedAt]: "Đăng vào lúc",
 	[Key.lastUpdatedNotice]: "Cập nhật lần cuối vào {date}, cách đây {days} ngày",
 	[Key.lastUpdatedWarning]: "Một số nội dung có thể đã lỗi thời",

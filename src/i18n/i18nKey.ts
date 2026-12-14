@@ -319,6 +319,9 @@ enum I18nKey {
 	paginationJump = "paginationJump",
 
 	author = "author",
+	postFirstPublished = "postFirstPublished",
+	postLastModified = "postLastModified",
+	beijingTime = "beijingTime",
 	publishedAt = "publishedAt",
 	lastUpdatedNotice = "lastUpdatedNotice",
 	lastUpdatedWarning = "lastUpdatedWarning",

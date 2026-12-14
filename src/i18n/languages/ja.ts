@@ -302,6 +302,9 @@ export const ja: Translation = {
 	[Key.tagsViewAll]: "すべてのタグを見る",
 
 	[Key.author]: "作者",
+	[Key.postFirstPublished]: "初回公開",
+	[Key.postLastModified]: "最終更新",
+	[Key.beijingTime]: "北京時間",
 	[Key.publishedAt]: "公開日",
 	[Key.lastUpdatedNotice]: "最終更新日: {date}（{days}日前）",
 	[Key.lastUpdatedWarning]: "一部の内容は古くなっている可能性があります",

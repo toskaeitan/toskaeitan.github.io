@@ -308,6 +308,9 @@ export const id: Translation = {
 	[Key.tagsViewAll]: "Lihat semua tag",
 
 	[Key.author]: "Penulis",
+	[Key.postFirstPublished]: "Pertama terbit",
+	[Key.postLastModified]: "Terakhir diperbarui",
+	[Key.beijingTime]: "Waktu Beijing",
 	[Key.publishedAt]: "Diterbitkan pada",
 	[Key.lastUpdatedNotice]:
 		"Terakhir diperbarui pada {date}, {days} hari yang lalu",
