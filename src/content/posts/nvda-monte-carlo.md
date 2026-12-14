@@ -5,7 +5,7 @@ description: 以 2026 年 11 月 4 日为估值日，模拟 NVIDIA 股价，用 
 category: 金融
 series: quantitative-practice
 seriesOrder: 1
-tags: [期权定价, 蒙特卡洛, 波动率]
+tags: [期权定价, Monte Carlo, 波动率]
 lang: zh_CN
 draft: false
 ---
