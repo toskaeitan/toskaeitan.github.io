@@ -419,34 +419,4 @@ $$
 
 把同一组参数代入[欧式看跌期权的 BSM 公式](/posts/bsm-european-options/)，解析价为 **1.068173 元**。最后一组网格与解析价相差约 0.00024 元。
 
-## 补充：隐式方法与 Crank–Nicolson 方法
-
-仍按日历时间从右往左算。把第 i 列的空间差分结果记为
-
-$$
-F_{i,j}=\frac{a_jf_{i,j-1}+(b_j-1)f_{i,j}+c_jf_{i,j+1}}{\Delta t}.
-$$
-
-图 2b 的隐式格式在左列用时间向前差分。
-
-$$
-f_{i,j}-\Delta t F_{i,j}=f_{i+1,j}.
-$$
-
-图 2d 的 Crank–Nicolson 格式把差分中心移到两列的中点。两边各走半步，仍只用这两列。把两列的空间差分取平均，得到
-
-$$
-f_{i,j}-\frac{\Delta t}{2}F_{i,j}
-=f_{i+1,j}+\frac{\Delta t}{2}F_{i+1,j}.
-$$
-
-取平均的是两列的变化率。左边含有待求层的相邻价格，两种方法都要求解三对角方程组。
-
-在前面的热传导算例中，沿同一个特征方向倒推一步，两种方法的放大因子分别为
-
-$$
-g_{\mathrm{implicit}}=\frac{1}{1+k\Delta t},\qquad
-g_{\mathrm{CN}}=\frac{1-k\Delta t/2}{1+k\Delta t/2}.
-$$
-
-对任意正步长，两者的绝对值都小于 1。CN 的放大因子可以为负，这时误差交替变号，振幅逐步衰减。对足够光滑的热传导方程解，隐式 Euler 的时间精度为一阶，CN 的时间精度为二阶，与股价方向中心差分的精度阶数相同。参见 [Douglas N. Arnold 的数值分析讲义，第 79 页第 1.4 节](https://www-users.cse.umn.edu/~arnold/8445.f11/notes.pdf#page=83)。
+图 2b 和图 2d 把待求列的价格也写进了空间差分。下一篇[《隐式有限差分法与 Crank–Nicolson 方法》](/posts/implicit-crank-nicolson/)沿用这份欧式看跌期权，从三个未知价格列出三条方程，再比较两种方法的时间精度。
