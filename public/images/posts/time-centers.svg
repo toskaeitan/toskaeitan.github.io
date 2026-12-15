@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 295" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#153b40" text-anchor="middle" font-size="22">
+<rect width="720" height="295" rx="16" fill="#f3f8f7"/>
+<path d="M255 55V247M445 55V247M635 55V247" stroke="#9bb9bc" stroke-dasharray="6 6" stroke-width="2"/>
+<text x="255" y="39">第 0 层</text><text x="445" y="39">第 1 层</text><text x="635" y="39">第 2 层</text>
+<text x="112" y="107">蛙跳格式</text><text x="112" y="213">Crank–Nicolson</text>
+<path d="M255 100H635M255 206H445" stroke="#12695d" stroke-width="5"/>
+<g fill="#12695d"><circle cx="255" cy="100" r="11"/><circle cx="635" cy="100" r="11"/><circle cx="255" cy="206" r="11"/><circle cx="445" cy="206" r="11"/></g>
+<g fill="#a74d0a"><path d="M445 85l15 15-15 15-15-15zM350 191l15 15-15 15-15-15z"/><text x="445" y="144">中心在第 1 层</text><text x="350" y="259">中心在半步处</text></g>
+</svg>

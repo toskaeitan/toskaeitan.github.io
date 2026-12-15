@@ -3,6 +3,8 @@ title: 三叉树与适应性网状模型
 published: 2026-12-14
 description: 把一个时间步拆成四步，二叉树和三叉树在到期日能到达的股价仍有差别。以执行价 110 元的看涨期权为例，推导三叉树的分支概率，计算局部加密前后的期权价值。
 category: 金融
+series: option-numerical-pricing
+seriesOrder: 2
 tags: [期权定价, 三叉树, 二叉树, AMM]
 lang: zh_CN
 draft: false

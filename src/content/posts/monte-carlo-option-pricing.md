@@ -3,6 +3,8 @@ title: 用 Monte Carlo 模拟为欧式期权定价
 published: 2026-12-14
 description: 从几何布朗运动生成欧式期权的到期股价，比较 Euler–Maruyama 离散法与对数股价的精确模拟，用十万条独立路径估计看涨期权价格和置信区间。
 category: 金融
+series: option-numerical-pricing
+seriesOrder: 3
 tags: [期权定价, Monte Carlo, 随机过程, BSM]
 lang: zh_CN
 draft: false

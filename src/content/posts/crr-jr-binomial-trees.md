@@ -3,6 +3,8 @@ title: CRR 与 JR 二叉树模型的区别
 published: 2026-12-14
 description: 从 BSM 模型的一步对数收益率推导 CRR 和 JR 的涨跌因子，用同一份欧式看涨期权比较两棵树的定价结果与 BSM 价格。
 category: 金融
+series: option-numerical-pricing
+seriesOrder: 1
 tags: [期权定价, 二叉树, BSM]
 lang: zh_CN
 draft: false
