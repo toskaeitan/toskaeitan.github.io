@@ -88,12 +88,10 @@ html:root .post-card .custom-md .katex {
     letter-spacing: normal;
 }
 
-/* Pass the active reading theme to vector diagrams, including manual overrides. */
-img[src*="/images/posts/diagrams/"] {
-    color-scheme: light;
-}
-html.dark img[src*="/images/posts/diagrams/"] {
-    color-scheme: dark;
+/* The page theme, including manual overrides, selects the matching artwork. */
+html.dark .custom-md img[src*="/images/posts/diagrams/"][src$="-light.svg"],
+html:not(.dark) .custom-md img[src*="/images/posts/diagrams/"][src$="-dark.svg"] {
+    display: none;
 }
 
 .home-project-item[data-project="etf-lookthrough"] h3 {

@@ -52,7 +52,9 @@ $$
 f_{i,j}=f(t_i,S_j),\qquad f_{0,2}=f(0,20).
 $$
 
-![股价与日历时间网格](/images/posts/diagrams/fdm-grid.svg)
+![股价与日历时间网格](/images/posts/diagrams/fdm-grid-light.svg)
+
+![股价与日历时间网格](/images/posts/diagrams/fdm-grid-dark.svg)
 
 *图 1　横轴为日历时间，箭头指向倒推方向。方块表示已知边界，实心圆表示到期日的内部节点，空心圆表示待求价格。最右侧的数字为到期收益。*
 
@@ -85,8 +87,6 @@ $$
 $$
 \frac{f_{3,2}-f_{2,2}}{\Delta t}=\frac{0-y}{1/12}.
 $$
-
-差商从第二个月向第三个月取点，解方程却从第三个月往第二个月倒推。这就是向前差分和向后定价可以同时出现的原因。
 
 ## 4. 选择有限差分格式
 
@@ -129,7 +129,9 @@ $$
 
 图 2 把倒推方向画成从左到右。用 n 表示从到期日算起已经倒推的步数，第 0 层就是到期日。图 a、b、d 分别对应上面的三行。图 c 的时间中心差分要多用一层，放在文末讨论。
 
-![显式、隐式、蛙跳和 Crank–Nicolson 的差分模板](/images/posts/diagrams/fdm-stencils.svg)
+![显式、隐式、蛙跳和 Crank–Nicolson 的差分模板](/images/posts/diagrams/fdm-stencils-light.svg)
+
+![显式、隐式、蛙跳和 Crank–Nicolson 的差分模板](/images/posts/diagrams/fdm-stencils-dark.svg)
 
 *图 2　横轴为剩余期限的步数，纵轴为股价下标。实心圆为已知量，空心圆为待求量。细线表示网格，粗线连接同一条差分方程用到的节点。图 d 的时间差商以相邻两层的中点为中心，无须在中点另设未知数。*
 

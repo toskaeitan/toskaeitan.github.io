@@ -125,7 +125,9 @@ S_{ud}^{\mathrm{JR}}&=100e^{2mh}=100e^{-0.03}\approx97.0446.
 \end{aligned}
 $$
 
-![两步股价树。CRR 的两条中间路径重合于 100 元，JR 的两条中间路径重合于 97.04 元。](/images/posts/diagrams/crr-jr.svg)
+![两步股价树。CRR 的两条中间路径重合于 100 元，JR 的两条中间路径重合于 97.04 元。](/images/posts/diagrams/crr-jr-light.svg)
+
+![两步股价树。CRR 的两条中间路径重合于 100 元，JR 的两条中间路径重合于 97.04 元。](/images/posts/diagrams/crr-jr-dark.svg)
 
 *图 1　每步半年，节点标的是股价，单位为元。两棵树共用相同的对数股价刻度。*
 
