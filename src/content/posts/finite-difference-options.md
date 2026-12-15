@@ -168,7 +168,7 @@ $$
 \end{bmatrix}\mathbf u}
 $$
 
-记系数矩阵为 A。经过空间离散，热传导方程就变成了常微分方程组。
+记系数矩阵为 A。经过空间离散，热传导偏微分方程就变成了常微分方程组。
 
 $$
 \boxed{\frac{\mathrm d\mathbf u}{\mathrm d\tau}=A\mathbf u}
@@ -176,18 +176,35 @@ $$
 
 ### 第二步，解耦（Decoupling）
 
-第一行中，第一个节点的变化率还取决于第二个节点的值，这就是耦合。对实对称矩阵 A 作正交对角化。
+第一行中，第一个节点的变化率还取决于第二个节点的值，这就是耦合。
+
+把 A 的三个线性无关的特征向量按列排成矩阵 P，按相同顺序把特征值排在对角线上，得到
 
 $$
-A=Q\Lambda Q^\top,\qquad
+A=P\Lambda P^{-1},\qquad
 \Lambda=\operatorname{diag}(-2+\sqrt2,-2,-2-\sqrt2).
 $$
 
-换到特征向量构成的坐标系中，得到
+令
 
 $$
-\mathbf v=Q^\top\mathbf u,\qquad
-\mathbf v'=Q^\top A Q\mathbf v=\Lambda\mathbf v.
+\mathbf v=P^{-1}\mathbf u,\qquad \mathbf u=P\mathbf v.
+$$
+
+由于 P 不随时间变化，代入原方程得到
+
+$$
+\begin{aligned}
+P\mathbf v'&=A P\mathbf v\\
+&=P\Lambda P^{-1}P\mathbf v\\
+&=P\Lambda\mathbf v.
+\end{aligned}
+$$
+
+两边左乘 P 的逆矩阵，得到
+
+$$
+\boxed{\mathbf v'=\Lambda\mathbf v}.
 $$
 
 现在每个分量的变化率只取决于自身，三条方程可以分别求解。
