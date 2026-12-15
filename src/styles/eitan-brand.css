@@ -87,3 +87,8 @@ html:root .post-card .custom-md .katex {
     font-size: 1em;
     letter-spacing: normal;
 }
+
+/* Transparent monochrome figures retain the reading surface through open nodes. */
+html.dark img[src*="/images/posts/diagrams/"] {
+    filter: invert(1);
+}
