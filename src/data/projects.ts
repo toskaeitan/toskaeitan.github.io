@@ -7,7 +7,7 @@ import type { ProjectItem } from "@/types/projectsConfig";
 export const projectsData: ProjectItem[] = [
 	{
 		key: "etf-lookthrough",
-		title: "ETF Lookthrough",
+		title: "ETF Lookthrough（当前暂停维护）",
 		summary:
 			"连接 Schwab，查看组合持仓。穿透 ETF 并合并重复公司持仓，分析公司、行业和地区敞口；查看期权风险、持仓热力图、组合表现和成交记录。",
 		category: "finance",

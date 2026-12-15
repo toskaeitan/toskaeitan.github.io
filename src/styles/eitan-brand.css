@@ -88,7 +88,15 @@ html:root .post-card .custom-md .katex {
     letter-spacing: normal;
 }
 
-/* Transparent monochrome figures retain the reading surface through open nodes. */
+/* Pass the active reading theme to vector diagrams, including manual overrides. */
+img[src*="/images/posts/diagrams/"] {
+    color-scheme: light;
+}
 html.dark img[src*="/images/posts/diagrams/"] {
-    filter: invert(1);
+    color-scheme: dark;
+}
+
+.home-project-item[data-project="etf-lookthrough"] h3 {
+    word-break: keep-all;
+    text-wrap: balance;
 }
