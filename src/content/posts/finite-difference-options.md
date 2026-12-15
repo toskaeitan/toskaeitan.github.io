@@ -153,72 +153,43 @@ u_3'&=c(u_2-2u_3+u_4).
 \end{aligned}
 $$
 
-三个未知函数，三条常微分方程。把中间三个函数排成列向量 U，边界项单独记为 b，就得到
+### 解耦（Decoupling）
+
+两次计算的边界值相同，两端的误差为零。把两组方程逐项相减，三个内部节点的误差组成的列向量 E 满足
 
 $$
-\frac{\mathrm dU}{\mathrm d\tau}=AU+b.
+E'=AE,\qquad A=c
+\begin{pmatrix}
+-2&1&0\\
+1&-2&1\\
+0&1&-2
+\end{pmatrix}.
 $$
 
-### 常微分方程组的解耦（Decoupling）
-
-第一条和第三条方程都含有中间节点的值。用第一条减去第三条，中间项恰好消掉。
+对实对称矩阵 A 作正交对角化。
 
 $$
-\frac{\mathrm d}{\mathrm d\tau}(u_1-u_3)
-=-2c(u_1-u_3)+c(u_0-u_4).
+A=Q\Lambda Q^\top,\qquad
+\Lambda=-c\,\operatorname{diag}(2-\sqrt2,\,2,\,2+\sqrt2).
 $$
 
-两端的边界值已知。只要给定初值，就可以单独求出两个内部节点的差，无须先求出中间节点的值。
-
-这个差对应于矩阵 A 的一个特征向量。
+令
 
 $$
-A\begin{pmatrix}1\\0\\-1\end{pmatrix}
-=-2c\begin{pmatrix}1\\0\\-1\end{pmatrix}.
+V=Q^\top E,
 $$
 
-沿另外两个特征向量也能得到独立的方程。A 是实对称矩阵，把三个标准正交的特征向量按列排成 Q，就有
+则
 
 $$
-Q^\top A Q=\Lambda,\qquad
-\Lambda=\operatorname{diag}(\lambda_1,\lambda_2,\lambda_3).
+V'=Q^\top AE=Q^\top AQV=\Lambda V.
 $$
 
-把 U 和边界项 b 都换到这组坐标下。
+三个分量彼此独立，每个分量都满足
 
 $$
-V=Q^\top U,\qquad g=Q^\top b.
+\frac{\mathrm de}{\mathrm d\tau}=-ke,\qquad k\in\{c(2-\sqrt2),\,2c,\,c(2+\sqrt2)\}.
 $$
-
-网格固定，Q 不随时间变化。在原方程两边左乘 Q 的转置，得到
-
-$$
-\begin{aligned}
-V'&=Q^\top U'\\
-&=Q^\top A QV+Q^\top b\\
-&=\Lambda V+g.
-\end{aligned}
-$$
-
-由于 Λ 是对角矩阵，每条方程只含一个未知函数。
-
-$$
-v_m'=\lambda_m v_m+g_m(\tau),\qquad m=1,2,3.
-$$
-
-这三个特征值分别为
-
-$$
--c(2-\sqrt 2),\qquad -2c,\qquad -c(2+\sqrt 2).
-$$
-
-比较两组初值略有差异、边界值相同的解。沿同一个特征方向，两条方程相减，已知的边界项就消掉了。把这个方向的误差记为 e，得到
-
-$$
-\frac{\mathrm de}{\mathrm d\tau}=-ke,\qquad k=-\lambda_m>0.
-$$
-
-三个方向的误差方程只有衰减率 k 不同。分析时间差分的稳定性时，只需推导这一条方程的放大因子，再逐个代入各方向的 k。
 
 ### 第二步，离散时间
 
