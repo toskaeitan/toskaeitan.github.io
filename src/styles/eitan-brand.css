@@ -88,6 +88,13 @@ html:root .post-card .custom-md .katex {
     letter-spacing: normal;
 }
 
+/* Keep diagrams smaller than the reading measure without shrinking phone labels. */
+.post-card .custom-md img[src*="/images/posts/diagrams/"] {
+    width: min(100%, 32.5rem);
+    height: auto;
+    margin-inline: auto;
+}
+
 /* The page theme, including manual overrides, selects the matching artwork. */
 html.dark .custom-md img[src*="/images/posts/diagrams/"][src$="-light.svg"],
 html:not(.dark) .custom-md img[src*="/images/posts/diagrams/"][src$="-dark.svg"] {
