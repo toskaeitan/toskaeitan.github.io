@@ -19,6 +19,7 @@ export const zh_TW: Translation = {
 		"僅供本機預覽。這一頁用於體驗目錄與排版，不是正式發表的文章。",
 	[Key.graphTitle]: "文章圖譜",
 	[Key.graphGroups]: "顏色群組",
+	[Key.graphConnections]: "連結數",
 	[Key.graphReferences]: "內文引用",
 	[Key.graphMembership]: "所屬系列",
 	[Key.graphZoomIn]: "放大",

@@ -19,6 +19,7 @@ export const zh_CN: Translation = {
 		"仅供本地预览。这一页用于体验目录与排版，不是正式发布的文章。",
 	[Key.graphTitle]: "文章图谱",
 	[Key.graphGroups]: "颜色组",
+	[Key.graphConnections]: "连接数",
 	[Key.graphReferences]: "正文引用",
 	[Key.graphMembership]: "系列归属",
 	[Key.graphZoomIn]: "放大",

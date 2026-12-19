@@ -8,10 +8,13 @@ export const articleConfig: ArticleConfig = withUserConfig("article", {
 	graph: {
 		enable: true,
 		colorHues: {
+			期权数值定价: 64,
 			线性代数: 170,
-			统计学: 290,
-			数学: 72,
-			工程: 235,
+			统计学: 298,
+			量化实践: 226,
+			数学: 105,
+			工程: 135,
+			金融: 354,
 		},
 	},
 	lastUpdated: {

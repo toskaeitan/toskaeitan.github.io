@@ -19,6 +19,7 @@ export const id: Translation = {
 		"Khusus pratinjau lokal. Halaman ini memperagakan daftar isi dan tata letak, bukan artikel terbit.",
 	[Key.graphTitle]: "Graf artikel",
 	[Key.graphGroups]: "Kelompok warna",
+	[Key.graphConnections]: "Koneksi",
 	[Key.graphReferences]: "Rujukan",
 	[Key.graphMembership]: "Keanggotaan seri",
 	[Key.graphZoomIn]: "Perbesar",
@@ -27,7 +28,8 @@ export const id: Translation = {
 	[Key.graphArticles]: "Daftar artikel",
 	[Key.graphEmpty]: "Tidak ada artikel yang cocok dengan filter ini",
 	[Key.graphBacklinks]: "Artikel yang menautkan ke sini",
-	[Key.graphGestures]: "Gulir atau cubit untuk memperbesar. Seret simpul atau latar.",
+	[Key.graphGestures]:
+		"Gulir atau cubit untuk memperbesar. Seret simpul atau latar.",
 	[Key.graphView]: "Lihat graf artikel",
 	[Key.home]: "Beranda",
 	[Key.about]: "Tentang",

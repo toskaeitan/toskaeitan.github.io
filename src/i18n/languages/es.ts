@@ -19,6 +19,7 @@ export const es: Translation = {
 		"Solo vista previa local. Esta página muestra el índice y la tipografía; no es un artículo publicado.",
 	[Key.graphTitle]: "Grafo de artículos",
 	[Key.graphGroups]: "Grupos de colores",
+	[Key.graphConnections]: "Conexiones",
 	[Key.graphReferences]: "Referencias",
 	[Key.graphMembership]: "Pertenencia a una serie",
 	[Key.graphZoomIn]: "Acercar",
@@ -27,7 +28,8 @@ export const es: Translation = {
 	[Key.graphArticles]: "Lista de artículos",
 	[Key.graphEmpty]: "Ningún artículo coincide con estos filtros",
 	[Key.graphBacklinks]: "Artículos que enlazan a este",
-	[Key.graphGestures]: "Usa la rueda o dos dedos para acercar. Arrastra un nodo o el fondo.",
+	[Key.graphGestures]:
+		"Usa la rueda o dos dedos para acercar. Arrastra un nodo o el fondo.",
 	[Key.graphView]: "Ver grafo de artículos",
 	[Key.home]: "Inicio",
 	[Key.about]: "Sobre mí",

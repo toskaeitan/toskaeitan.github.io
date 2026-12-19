@@ -18,6 +18,7 @@ export const th: Translation = {
 		"สำหรับดูตัวอย่างในเครื่องเท่านั้น หน้านี้แสดงสารบัญและการจัดหน้า ไม่ใช่บทความที่เผยแพร่",
 	[Key.graphTitle]: "กราฟบทความ",
 	[Key.graphGroups]: "กลุ่มสี",
+	[Key.graphConnections]: "จำนวนการเชื่อมโยง",
 	[Key.graphReferences]: "การอ้างอิง",
 	[Key.graphMembership]: "ชุดบทความ",
 	[Key.graphZoomIn]: "ซูมเข้า",

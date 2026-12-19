@@ -19,6 +19,7 @@ export const ko: Translation = {
 		"로컬 미리보기 전용입니다. 목차와 조판 확인용이며 게시된 글이 아닙니다.",
 	[Key.graphTitle]: "글 관계도",
 	[Key.graphGroups]: "색상 그룹",
+	[Key.graphConnections]: "연결 수",
 	[Key.graphReferences]: "본문 참조",
 	[Key.graphMembership]: "소속 시리즈",
 	[Key.graphZoomIn]: "확대",
@@ -27,7 +28,8 @@ export const ko: Translation = {
 	[Key.graphArticles]: "글 목록",
 	[Key.graphEmpty]: "조건에 맞는 글이 없습니다",
 	[Key.graphBacklinks]: "이 글을 참조하는 글",
-	[Key.graphGestures]: "휠이나 두 손가락으로 확대하고 노드나 배경을 드래그하세요.",
+	[Key.graphGestures]:
+		"휠이나 두 손가락으로 확대하고 노드나 배경을 드래그하세요.",
 	[Key.graphView]: "관계도 보기",
 	[Key.home]: "홈",
 	[Key.about]: "소개",

@@ -19,6 +19,7 @@ export const vi: Translation = {
 		"Chỉ xem trước cục bộ. Trang này minh họa mục lục và bố cục, không phải bài viết đã xuất bản.",
 	[Key.graphTitle]: "Sơ đồ bài viết",
 	[Key.graphGroups]: "Nhóm màu",
+	[Key.graphConnections]: "Số kết nối",
 	[Key.graphReferences]: "Tham chiếu",
 	[Key.graphMembership]: "Thuộc loạt bài",
 	[Key.graphZoomIn]: "Phóng to",
@@ -27,7 +28,8 @@ export const vi: Translation = {
 	[Key.graphArticles]: "Danh sách bài viết",
 	[Key.graphEmpty]: "Không có bài viết nào khớp với bộ lọc",
 	[Key.graphBacklinks]: "Bài viết liên kết đến đây",
-	[Key.graphGestures]: "Cuộn hoặc chụm hai ngón để thu phóng. Kéo nút hoặc nền để di chuyển.",
+	[Key.graphGestures]:
+		"Cuộn hoặc chụm hai ngón để thu phóng. Kéo nút hoặc nền để di chuyển.",
 	[Key.graphView]: "Xem sơ đồ bài viết",
 	[Key.home]: "Trang chủ",
 	[Key.about]: "Giới thiệu",

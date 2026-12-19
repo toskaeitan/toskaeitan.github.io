@@ -18,6 +18,7 @@ export const ja: Translation = {
 		"ローカルプレビュー専用。目次と組版の確認用で、公開記事ではありません。",
 	[Key.graphTitle]: "記事グラフ",
 	[Key.graphGroups]: "色グループ",
+	[Key.graphConnections]: "接続数",
 	[Key.graphReferences]: "本文からの参照",
 	[Key.graphMembership]: "所属シリーズ",
 	[Key.graphZoomIn]: "拡大",
@@ -26,7 +27,8 @@ export const ja: Translation = {
 	[Key.graphArticles]: "記事一覧",
 	[Key.graphEmpty]: "条件に一致する記事はありません",
 	[Key.graphBacklinks]: "この記事を参照している記事",
-	[Key.graphGestures]: "ホイールまたはピンチで拡大・縮小。ノードや背景はドラッグで移動できます。",
+	[Key.graphGestures]:
+		"ホイールまたはピンチで拡大・縮小。ノードや背景はドラッグで移動できます。",
 	[Key.graphView]: "記事グラフを見る",
 	[Key.home]: "Home",
 	[Key.about]: "About",

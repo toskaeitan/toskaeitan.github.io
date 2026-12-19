@@ -19,6 +19,7 @@ export const tr: Translation = {
 		"Yalnızca yerel önizleme. Bu sayfa içindekileri ve düzeni gösterir; yayımlanmış bir yazı değildir.",
 	[Key.graphTitle]: "Yazı grafiği",
 	[Key.graphGroups]: "Renk grupları",
+	[Key.graphConnections]: "Bağlantı sayısı",
 	[Key.graphReferences]: "Atıflar",
 	[Key.graphMembership]: "Seri üyeliği",
 	[Key.graphZoomIn]: "Yakınlaştır",
@@ -27,7 +28,8 @@ export const tr: Translation = {
 	[Key.graphArticles]: "Yazı listesi",
 	[Key.graphEmpty]: "Bu filtrelerle eşleşen yazı yok",
 	[Key.graphBacklinks]: "Bu yazıya bağlantı verenler",
-	[Key.graphGestures]: "Tekerlek veya iki parmakla yakınlaştırın. Bir düğümü veya arka planı sürükleyin.",
+	[Key.graphGestures]:
+		"Tekerlek veya iki parmakla yakınlaştırın. Bir düğümü veya arka planı sürükleyin.",
 	[Key.graphView]: "Yazı grafiğini görüntüle",
 	[Key.home]: "Anasayfa",
 	[Key.about]: "Hakkında",

@@ -15,6 +15,7 @@ enum I18nKey {
 
 	graphTitle = "graphTitle",
 	graphGroups = "graphGroups",
+	graphConnections = "graphConnections",
 	graphReferences = "graphReferences",
 	graphMembership = "graphMembership",
 	graphZoomIn = "graphZoomIn",
