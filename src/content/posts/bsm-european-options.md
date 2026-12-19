@@ -81,7 +81,7 @@ $$
 
 $$
 \begin{aligned}
-df&=f_t\,dt+f_S\,dS+\tfrac12 f_{SS}(dS)^2\\
+df&\equiv f_t\,dt+f_S\,dS+\tfrac12 f_{SS}(dS)^2\\
 &=\left(f_t+\mu Sf_S+\tfrac12\sigma^2 S^2 f_{SS}\right)dt\\
 &\quad+\sigma Sf_S\,dW
 \end{aligned}
