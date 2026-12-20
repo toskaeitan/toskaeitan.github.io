@@ -29,7 +29,7 @@ $$
 XX^{\mathrm{T}}\widehat\beta=XY.
 $$
 
-若 X 满行秩，系数有唯一解，[格拉姆矩阵的正定性](/posts/quadratic-forms-and-curvature/)解释了唯一性从何而来。
+若 X 满行秩，系数有唯一解，[Gram matrix 的正定性](/posts/quadratic-forms-and-curvature/)解释了唯一性从何而来。
 
 $$
 \boxed{\widehat\beta=(XX^{\mathrm{T}})^{-1}XY.}

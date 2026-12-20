@@ -1,7 +1,7 @@
 ---
 title: 同时对冲 Gamma 和 Vega 时到期日的作用
 published: 2026-12-20
-description: 选同一到期日的三个执行价，Castagna 和 Mercurio 可以匹配三项敏感度。换成 Gamma 和 Vega，两个方程却可能只有一个独立条件。用一笔对冲算清期限的作用。
+description: 同一波动率下，两个同期限期权的 Vega 与 Gamma 成比例。用一笔组合对冲推导系数矩阵的行列式，比较三个月、四个月和一年期权所需的头寸。
 category: 金融
 tags: [期权定价, BSM, 波动率]
 lang: zh_CN
@@ -155,77 +155,3 @@ $$
 $$
 
 两个 Gamma 都非零，股价和波动率都为正时，两个到期日不同就能保证唯一解。两个期限靠得很近，即使有唯一解，所需的头寸也可能很大。上例中若把一年换成四个月，三个月的头寸要贡献 −6 单位 Gamma，四个月的头寸要贡献 +9 单位。
-
-## Castagna 和 Mercurio 用同一到期日的三个执行价
-
-[Castagna 和 Mercurio 的 Vanna-Volga 方法](https://www.deriscope.com/docs/The_Vanna_Volga_method_for_implied_volatilities_Castagna_Mercurio_2007.pdf)从外汇市场同一期限的三个报价出发，估算其他执行价的隐含波动率。他们用三份基准期权匹配目标期权的 Vega、Vanna 和 Volga，再用基准期权的市场价格修正定价。
-
-为看清执行价的作用，仍用无股利股票的公式，在同一个基准波动率下算各项偏导。每列对应一份基准期权，系数矩阵为
-
-$$
-\begin{bmatrix}
-V_1 & V_2 & V_3\\
-\mathrm{Vanna}_1 & \mathrm{Vanna}_2 & \mathrm{Vanna}_3\\
-\mathrm{Volga}_1 & \mathrm{Volga}_2 & \mathrm{Volga}_3
-\end{bmatrix}.
-$$
-
-把每一列除以该期权的 Vega，第一行全是 1。另两行由[上一篇的推导](/posts/bsm-vega-mean-reversion/)得到
-
-$$
-\frac{\mathrm{Vanna}}{V}
-=-\frac{d_2}{S\sigma\sqrt{\tau}},\qquad
-\frac{\mathrm{Volga}}{V}
-=\frac{d_1d_2}{\sigma}.
-$$
-
-为了看清三行之间的关系，给第 i 列换一个简短的记号。
-
-$$
-z_i=d_{2,i},\qquad d_{1,i}=z_i+\sigma\sqrt{\tau}.
-$$
-
-三行依次是常数、关于 z 的一次式和二次式。消去第三行里的一次项，再把各行的常数因子除掉，矩阵就化成
-
-$$
-\begin{bmatrix}
-1&1&1\\
-z_1&z_2&z_3\\
-z_1^2&z_2^2&z_3^2
-\end{bmatrix}.
-$$
-
-它的行列式为
-
-$$
-(z_2-z_1)(z_3-z_1)(z_3-z_2).
-$$
-
-三个执行价互不相同，三个 z 的取值也不同，行列式非零。这里换执行价确实给出了三个独立条件。
-
-## 波动率曲面上的两种变化
-
-再看表中已经对冲好的组合。假设原组合全部是半年期权，Gamma 为 −3，按上面的公式，Vega 恰好是 −3000。
-
-把三个头寸按到期日从近到远排列。所有期限的隐含波动率同时上升一个百分点，只算 Vega 这一项，盈亏相互抵消。
-
-$$
-10-30+20=0.
-$$
-
-如果三个月的隐含波动率上升两个百分点，半年上升一个百分点，一年期不动，按同样的顺序算，
-
-$$
-1000\times0.02-3000\times0.01+2000\times0
-=-10.
-$$
-
-这就是一次非平行移动。总 Vega 为零，只抵消了各处隐含波动率等幅变化带来的一阶盈亏。
-
-在[沪深300的波动率曲面](/posts/csi300-volatility-surface/)上，同一期限的隐含波动率随执行价变化。若用每份期权各自的隐含波动率计算 BSM 偏导，对股价求导时固定各自的隐含波动率，则
-
-$$
-\frac{V_i}{\Gamma_i}=S^2\sigma_i\tau_i.
-$$
-
-在这个口径下，同一到期日的两个执行价也可能给出不同的比值。反过来，两个到期日即使不同，两个比值也可能相等。选对冲期权时，直接比较这两个比值，就能判断两笔头寸能否独立调整 Gamma 和 Vega。

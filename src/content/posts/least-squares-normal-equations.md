@@ -102,13 +102,13 @@ $$
 XX^{\mathrm{T}}\widehat\beta=XY.
 $$
 
-只要 X 满行秩，左边的格拉姆矩阵就可逆，系数有唯一解：
+只要 X 满行秩，左边的 Gram matrix 就可逆，系数有唯一解。
 
 $$
 \boxed{\widehat\beta=(XX^{\mathrm{T}})^{-1}XY.}
 $$
 
-还能从曲率看出这个解为什么是最小值。对刚才的梯度再求一次导，海森矩阵为
+还能从曲率看出这个解为什么是最小值。对刚才的梯度再求一次导，得到残差平方和的 Hessian。
 
 $$
 \nabla_\beta^2Q=2XX^{\mathrm{T}}.

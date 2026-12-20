@@ -33,7 +33,7 @@ $$
 \nabla_x f=(A+A^{\mathrm{T}})x.
 $$
 
-若 A 本来就对称，两项相等，再求一次导便得到常数海森矩阵：
+若 A 对称，两项相等。再求一次导，得到的 Hessian 与 x 无关。
 
 $$
 \boxed{\nabla_x f=2Ax,\qquad H_f=2A.}
@@ -57,13 +57,27 @@ $$
 
 ## 回到最小二乘
 
-将每个样本排成 X 的一列。[残差平方和的海森矩阵](/posts/least-squares-normal-equations/)是格拉姆矩阵的两倍。把任意参数方向 v 放到格拉姆矩阵两侧，得到一个平方范数：
+把一组向量两两做内积，按顺序排成的矩阵称为 Gram matrix。这里每个样本占 X 的一列。取 X 的第 i 行与第 j 行做内积，结果就是 G 的第 i 行、第 j 列元素。
 
 $$
-v^{\mathrm{T}}XX^{\mathrm{T}}v
+G=XX^{\mathrm T},\qquad
+G_{ij}=\sum_{k=1}^{n}X_{ik}X_{jk}.
+$$
+
+其中 n 是样本数。将[残差平方和](/posts/least-squares-normal-equations/)对系数向量求两次导，得到的 Hessian 恰好是这个 Gram matrix 的两倍。
+
+$$
+Q(\beta)=\|Y-X^{\mathrm T}\beta\|_2^2,\qquad
+\nabla_\beta^2 Q=2G.
+$$
+
+沿任意参数方向 v 计算二次型，得到一个平方范数。
+
+$$
+v^{\mathrm T}Gv=v^{\mathrm{T}}XX^{\mathrm{T}}v
 =\|X^{\mathrm{T}}v\|_2^2\ge0.
 $$
 
 X 满行秩时，只有零向量能让右侧为零，所以[普通最小二乘法](/posts/ordinary-least-squares/)有唯一解。若有一个非零方向也能让它为零，沿这个方向改动系数，所有样本的拟合值都一样。
 
-同样的区别也出现在[协方差矩阵](/posts/covariance-and-portfolio-variance/)上。任意组合的方差都非负，但若两项资产收益完全相同，做多一份、做空另一份就给出了方差为零的非零权重方向。对一般光滑函数，驻点处的海森矩阵正定只能保证严格局部最小。要像这个二次型一样得到全局结论，还需要考察整个定义域上的曲率。
+同样的区别也出现在[协方差矩阵](/posts/covariance-and-portfolio-variance/)上。任意组合的方差都非负，但若两项资产收益完全相同，做多一份、做空另一份就给出了方差为零的非零权重方向。对一般光滑函数，驻点处的 Hessian 正定只能保证严格局部最小。要像这个二次型一样得到全局结论，还需要考察整个定义域上的曲率。
