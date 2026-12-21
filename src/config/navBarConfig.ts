@@ -47,7 +47,7 @@ export const LinkPresets: Record<string, NavBarLink> = {
 	},
 	Friends: {
 		name: i18n(I18nKey.friends),
-		url: "/friends/",
+		url: friendsConfig.feed ? "/friends/?view=feed" : "/friends/",
 		icon: "material-symbols:handshake-outline-rounded",
 		pageKey: "friends",
 	},

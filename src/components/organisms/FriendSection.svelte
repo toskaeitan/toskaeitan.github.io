@@ -97,13 +97,22 @@ $effect(() => {
 	);
 });
 
-onMount(() => {
+function syncFromUrl() {
 	const params = new URLSearchParams(window.location.search);
-	if (friendsConfig.feed && params.get("view") === "feed") view = "feed";
+	view = friendsConfig.feed && params.get("view") === "feed" ? "feed" : "list";
 	query = params.get("q") || "";
 	selectedTag = params.get("tag") || "";
+}
+
+onMount(() => {
+	syncFromUrl();
 	initialized = true;
-	return () => phaseTimers.forEach(clearTimeout);
+	// 站内菜单再次指向当前页时，Swup 只更新地址，不会重新挂载组件。
+	if (friendsConfig.feed) document.addEventListener("swup:link:self", syncFromUrl);
+	return () => {
+		document.removeEventListener("swup:link:self", syncFromUrl);
+		phaseTimers.forEach(clearTimeout);
+	};
 });
 </script>
 

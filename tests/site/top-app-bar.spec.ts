@@ -15,7 +15,11 @@ import { timelineConfig } from "../../src/config/timelineConfig";
  * 关闭的功能页面会重定向 `/404/`，导航入口必须一并消失，因此这里按开关断言。
  */
 const featureRoutes: Array<[string, boolean, string]> = [
-	["friends", friendsConfig.enable, "/friends/"],
+	[
+		"friends",
+		friendsConfig.enable,
+		friendsConfig.feed ? "/friends/?view=feed" : "/friends/",
+	],
 	["moments", momentsConfig.enable, "/moments/"],
 	["anime", animeConfig.enable, "/anime/"],
 	["compass", compassConfig.enable, "/compass/"],

@@ -97,19 +97,27 @@ test("手机窄屏、加载失败重试、无障碍", async ({ page }) => {
 	expect(scan.violations.map((v) => v.id)).toEqual([]);
 });
 
-test("通过站内菜单进入友链，键盘切换到动态", async ({ page }) => {
+test("从更多进入友链默认显示动态，键盘可切换列表和动态", async ({ page }) => {
 	await page.goto("/");
-	await page
-		.locator("button.top-app-bar__nav-link")
-		.filter({ hasText: "更多" })
-		.click();
-	await page
-		.locator('a[role="menuitem"][href="/friends/"]:visible')
-		.first()
-		.click();
+	const openFriends = async () => {
+		await page
+			.locator("button.top-app-bar__nav-link")
+			.filter({ hasText: "更多" })
+			.click();
+		await page.getByRole("menuitem", { name: "友链" }).click();
+	};
+	await openFriends();
 	await expect(
 		page.locator("astro-island:not([ssr]) .friend-section .mode"),
 	).toHaveCount(1);
+	await expect(page).toHaveURL(/\/friends\/\?view=feed$/);
+	await expect(page.getByRole("button", { name: "友站动态" })).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+	await expect(page.locator(".feed .article")).toHaveCount(sample.length);
+	await page.getByRole("button", { name: "友链列表" }).press("Enter");
+	await expect(page.locator(".friend-card")).toHaveCount(friends.length);
 	await page.getByRole("button", { name: "友站动态" }).press("Enter");
 	await expect(page.getByRole("button", { name: "友站动态" })).toBeFocused();
 	await expect(page.locator(".feed .article")).toHaveCount(sample.length);
@@ -117,6 +125,11 @@ test("通过站内菜单进入友链，键盘切换到动态", async ({ page }) 
 		"display",
 		"flex",
 	);
+
+	await page.getByRole("button", { name: "友链列表" }).click();
+	await expect(page).toHaveURL(/\/friends\/$/);
+	await openFriends();
+	await expect(page.locator(".feed .article")).toHaveCount(sample.length);
 });
 
 test("近 90 天没有新文章时保留友链列表，隐藏动态筛选", async ({ page }) => {
