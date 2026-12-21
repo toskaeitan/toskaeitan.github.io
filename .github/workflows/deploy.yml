@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '7 23 * * *' # 07:07 Asia/Shanghai
 
 permissions:
   contents: read
@@ -12,11 +14,13 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.feed.outputs.publish }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -28,14 +32,24 @@ jobs:
           node-version: 26.13.0
       - run: npm install --global pnpm@11.28.2
       - run: pnpm install --frozen-lockfile
+      - name: Refresh friend feed
+        id: sync
+        run: node scripts/friends/sync.mjs --published
+      - id: feed
+        run: echo "publish=${{ github.event_name != 'schedule' || steps.sync.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
       - run: pnpm check
+        if: steps.feed.outputs.publish == 'true'
       - run: pnpm build
+        if: steps.feed.outputs.publish == 'true'
       - uses: actions/configure-pages@v5
+        if: steps.feed.outputs.publish == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.feed.outputs.publish == 'true'
         with:
           path: dist
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

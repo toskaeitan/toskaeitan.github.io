@@ -41,6 +41,10 @@ export const en: Translation = {
 	[Key.search]: "Search",
 	[Key.clear]: "Clear",
 
+	[Key.friendList]: "Friends",
+	[Key.friendFeed]: "Latest posts",
+	[Key.feedEmpty]: "No posts yet",
+	[Key.feedError]: "Could not load posts",
 	[Key.friends]: "Friends",
 	[Key.friendsNoResults]: "No friends matched your filters",
 	[Key.friendsBanner]:

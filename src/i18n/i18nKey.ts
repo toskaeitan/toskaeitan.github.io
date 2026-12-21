@@ -41,6 +41,10 @@ enum I18nKey {
 	search = "search",
 	clear = "clear",
 
+	friendList = "friendList",
+	friendFeed = "friendFeed",
+	feedEmpty = "feedEmpty",
+	feedError = "feedError",
 	friends = "friends",
 	friendsNoResults = "friendsNoResults",
 	friendsBanner = "friendsBanner",

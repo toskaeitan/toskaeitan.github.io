@@ -41,6 +41,10 @@ export const ko: Translation = {
 	[Key.search]: "검색",
 	[Key.clear]: "지우기",
 
+	[Key.friendList]: "친구 목록",
+	[Key.friendFeed]: "새 글",
+	[Key.feedEmpty]: "아직 글이 없습니다",
+	[Key.feedError]: "글을 불러오지 못했습니다",
 	[Key.friends]: "친구",
 	[Key.friendsNoResults]: "조건에 맞는 친구가 없습니다",
 	[Key.friendsBanner]:

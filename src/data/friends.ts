@@ -11,6 +11,10 @@ export interface FriendItem {
 	imgurl: string;
 	desc: string;
 	siteurl: string;
+	/** 覆盖自动发现的订阅地址。设为 false 可仅展示友链。 */
+	feed?: string | false;
+	/** 仅替换本站订阅源中已失效的文章域名。 */
+	legacyFeedHost?: string;
 	tags: string[];
 }
 
@@ -20,7 +24,7 @@ export const friendsData: FriendItem[] = [
 		id: 1,
 		title: "黎明の小站",
 		// Avatar and description supplied by the site owner.
-		imgurl: "https://q.qlogo.cn/headimg_dl?dst_uin=3255235912&spec=640&img_type=jpg",
+		imgurl: "/assets/friends/yoake.webp",
 		desc: "关注黎明喵~关注黎明谢谢喵~",
 		siteurl: "https://blog.yoake.dev/",
 		tags: [],
@@ -41,6 +45,7 @@ export const friendsData: FriendItem[] = [
 		imgurl: "/assets/friends/amamo.webp",
 		desc: "基于Firefly和Astro开发的个人博客，我会在这里分享生活和技术。",
 		siteurl: "https://blog.amamo.top/",
+		legacyFeedHost: "tblog.amamo.top",
 		tags: [],
 	},
 	{
@@ -49,7 +54,7 @@ export const friendsData: FriendItem[] = [
 		// Image source: https://new.yumeharu.top/assets/images/favicon-32x32.png
 		imgurl: "/assets/friends/yumeharu.webp",
 		desc: "Not for the best, just for the better.",
-		siteurl: "https://new.yumeharu.top/",
+		siteurl: "https://www.yumeharu.top/",
 		tags: [],
 	},
 	{

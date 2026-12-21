@@ -41,6 +41,10 @@ export const vi: Translation = {
 	[Key.search]: "Tìm kiếm",
 	[Key.clear]: "Xóa",
 
+	[Key.friendList]: "Bạn bè",
+	[Key.friendFeed]: "Bài viết mới",
+	[Key.feedEmpty]: "Chưa có bài viết",
+	[Key.feedError]: "Không tải được bài viết",
 	[Key.friends]: "Bạn bè",
 	[Key.friendsNoResults]: "Không có bạn bè nào khớp bộ lọc",
 	[Key.friendsBanner]:

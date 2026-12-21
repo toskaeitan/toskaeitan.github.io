@@ -41,6 +41,10 @@ export const id: Translation = {
 	[Key.search]: "Cari",
 	[Key.clear]: "Hapus",
 
+	[Key.friendList]: "Teman",
+	[Key.friendFeed]: "Tulisan baru",
+	[Key.feedEmpty]: "Belum ada tulisan",
+	[Key.feedError]: "Gagal memuat tulisan",
 	[Key.friends]: "Teman",
 	[Key.friendsNoResults]: "Tidak ada teman yang cocok dengan filter",
 	[Key.friendsBanner]:

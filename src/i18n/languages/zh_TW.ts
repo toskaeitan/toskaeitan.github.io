@@ -40,6 +40,10 @@ export const zh_TW: Translation = {
 	[Key.search]: "搜尋",
 	[Key.clear]: "清除",
 
+	[Key.friendList]: "友鏈列表",
+	[Key.friendFeed]: "友站動態",
+	[Key.feedEmpty]: "暫無文章",
+	[Key.feedError]: "暫時無法讀取友站動態",
 	[Key.friends]: "友鏈",
 	[Key.friendsNoResults]: "沒有符合條件的友鏈",
 	[Key.friendsBanner]: "歡迎交換友鏈，申請方式請見「關於」頁。",

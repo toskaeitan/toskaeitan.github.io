@@ -41,6 +41,10 @@ export const tr: Translation = {
 	[Key.search]: "Ara",
 	[Key.clear]: "Temizle",
 
+	[Key.friendList]: "Arkadaşlar",
+	[Key.friendFeed]: "Yeni yazılar",
+	[Key.feedEmpty]: "Henüz yazı yok",
+	[Key.feedError]: "Yazılar yüklenemedi",
 	[Key.friends]: "Arkadaşlar",
 	[Key.friendsNoResults]: "Filtrelerle eşleşen arkadaş yok",
 	[Key.friendsBanner]:

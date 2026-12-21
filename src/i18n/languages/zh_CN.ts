@@ -40,6 +40,10 @@ export const zh_CN: Translation = {
 	[Key.search]: "搜索",
 	[Key.clear]: "清除",
 
+	[Key.friendList]: "友链列表",
+	[Key.friendFeed]: "友站动态",
+	[Key.feedEmpty]: "暂无文章",
+	[Key.feedError]: "暂时无法读取友站动态",
 	[Key.friends]: "友链",
 	[Key.friendsNoResults]: "没有符合条件的友链",
 	[Key.friendsBanner]: "欢迎交换友链，申请方式见「关于」页。",

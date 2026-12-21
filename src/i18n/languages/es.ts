@@ -41,6 +41,10 @@ export const es: Translation = {
 	[Key.search]: "Buscar",
 	[Key.clear]: "Borrar",
 
+	[Key.friendList]: "Amigos",
+	[Key.friendFeed]: "Novedades",
+	[Key.feedEmpty]: "Aún no hay artículos",
+	[Key.feedError]: "No se pudieron cargar los artículos",
 	[Key.friends]: "Amigos",
 	[Key.friendsNoResults]: "Ningún amigo coincide con los filtros",
 	[Key.friendsBanner]:

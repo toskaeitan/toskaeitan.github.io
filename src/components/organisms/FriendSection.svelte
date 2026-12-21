@@ -9,6 +9,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { onMount } from "svelte";
+import { friendsConfig } from "@/config/friendsConfig";
 import type { FriendItem } from "../../data/friends";
 
 let {
@@ -23,7 +24,8 @@ let {
 
 let query = $state("");
 let selectedTag = $state("");
-let initialized = false;
+let initialized = $state(false);
+let view = $state("list");
 /** 标签筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表揭幕（与动态页同语言） */
 type FilterPhase = "idle" | "loading" | "out";
 let phase = $state<FilterPhase>("idle");
@@ -74,10 +76,15 @@ function onTagChange() {
 // 筛选状态同步到 URL（?q= / ?tag=），刷新/分享/回退保留
 $effect(() => {
 	// 先读依赖（无论是否初始化都注册），避免首次 return 后不再追踪
+	const tab = view;
 	const q = query;
 	const t = selectedTag;
 	if (!initialized) return;
 	const params = new URLSearchParams(window.location.search);
+	if (friendsConfig.feed) {
+		if (tab === "feed") params.set("view", "feed");
+		else params.delete("view");
+	}
 	params.delete("q");
 	params.delete("tag");
 	if (q) params.set("q", q);
@@ -92,6 +99,7 @@ $effect(() => {
 
 onMount(() => {
 	const params = new URLSearchParams(window.location.search);
+	if (friendsConfig.feed && params.get("view") === "feed") view = "feed";
 	query = params.get("q") || "";
 	selectedTag = params.get("tag") || "";
 	initialized = true;
@@ -99,79 +107,120 @@ onMount(() => {
 });
 </script>
 
-<Card color="var(--card-bg)" radius="l" class="friend-section px-8 py-6">
-	<PageHeader
-		icon="material-symbols:handshake-outline-rounded"
-		{title}
-		{subtitle}
-	/>
-
-	{#if friends.length > 0}
-		<div class="friend-section__tools">
-			<div class="friend-section__search">
-				<TextField
-					type="search"
-					bind:value={query}
-					placeholder={i18n(I18nKey.search)}
-					label={i18n(I18nKey.search)}
-					hideLabel
-					variant="outlined"
-					class="!rounded-(--shape-corner-l)"
-				>
-					<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
-				</TextField>
-				{#if query}
-					<button
-						type="button"
-						class="friend-section__search-clear"
-						aria-label={i18n(I18nKey.clear)}
-						onclick={() => (query = "")}
-					>
-						<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
-					</button>
-				{/if}
-			</div>
-
-			{#if tagItems.length > 0}
-				<div class="friend-section__chips">
-					<Chips
-						items={tagItems}
-						variant="filter"
-						bind:value={selectedTag}
-						onchange={onTagChange}
-					/>
+<div class="friend-page">
+	<Card color="var(--card-bg)" radius="l" class="friend-section">
+		<div class="heading">
+			<PageHeader icon="material-symbols:handshake-outline-rounded" {title} {subtitle} />
+			{#if friendsConfig.feed}
+				<div class="mode" role="group" aria-label={title}>
+					<button type="button" class="m3-state-layer" aria-pressed={view === "list"} onclick={() => view = "list"}>{i18n(I18nKey.friendList)}</button>
+					<button type="button" class="m3-state-layer" aria-pressed={view === "feed"} onclick={() => view = "feed"}>{i18n(I18nKey.friendFeed)}</button>
 				</div>
 			{/if}
-			<p class="friend-section__count">{countLabel(visibleCount)}</p>
 		</div>
-	{/if}
 
-	{#if phase !== "idle"}
-		<!-- 标签筛选过渡：contained 指示器展示后淡出，再由列表揭幕（与动态页同语言） -->
-		<div
-			class="friend-section__loading"
-			class:friend-section__loading--out={phase === "out"}
-		>
-			<LoadingIndicator contained size={64} />
-		</div>
-	{:else if filtered.length > 0}
-		{#key `${query}|${selectedTag}`}
-			<div class="friend-section__list">
-				{#each filtered as friend (friend.id)}
-					<FriendCard {friend} />
-				{/each}
-			</div>
-		{/key}
-	{:else if friends.length > 0}
-		<div class="friend-section__empty">
-			<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.friendsNoResults)}</span>
-		</div>
-	{/if}
-</Card>
+		{#if view === "feed"}
+			{#await import("./FriendFeed.svelte")}
+				<LoadingIndicator contained size={40} />
+			{:then module}
+				<module.default {friends} />
+			{:catch}
+				<p role="alert">{i18n(I18nKey.feedError)}</p>
+			{/await}
+		{:else}
+			{#if friends.length > 0}
+				<div class="friend-section__tools">
+					<div class="friend-section__search">
+						<TextField
+							type="search"
+							bind:value={query}
+							placeholder={i18n(I18nKey.search)}
+							label={i18n(I18nKey.search)}
+							hideLabel
+							variant="outlined"
+							class="!rounded-(--shape-corner-l)"
+						>
+							<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
+						</TextField>
+						{#if query}
+							<button
+								type="button"
+								class="friend-section__search-clear"
+								aria-label={i18n(I18nKey.clear)}
+								onclick={() => (query = "")}
+							>
+								<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
+							</button>
+						{/if}
+					</div>
+
+					{#if tagItems.length > 0}
+						<div class="friend-section__chips">
+							<Chips
+								items={tagItems}
+								variant="filter"
+								bind:value={selectedTag}
+								onchange={onTagChange}
+							/>
+						</div>
+					{/if}
+					<p class="friend-section__count">{countLabel(visibleCount)}</p>
+				</div>
+			{/if}
+
+			{#if phase !== "idle"}
+				<!-- 标签筛选过渡：contained 指示器展示后淡出，再由列表揭幕（与动态页同语言） -->
+				<div
+					class="friend-section__loading"
+					class:friend-section__loading--out={phase === "out"}
+				>
+					<LoadingIndicator contained size={64} />
+				</div>
+			{:else if filtered.length > 0}
+				{#key `${query}|${selectedTag}`}
+					<div class="friend-section__list">
+						{#each filtered as friend (friend.id)}
+							<FriendCard {friend} />
+						{/each}
+					</div>
+				{/key}
+			{:else if friends.length > 0}
+				<div class="friend-section__empty">
+					<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
+					<span>{i18n(I18nKey.friendsNoResults)}</span>
+				</div>
+			{/if}
+		{/if}
+	</Card>
+</div>
 
 <style lang="stylus">
 @import "../../styles/breakpoints.styl"
+
+@css {
+
+	.friend-page { min-width: 0; container-type: inline-size; }
+	.friend-page :global(.friend-section) { padding: 1.625rem 2rem 2rem; }
+	.heading,.mode,.mode button { display: flex; align-items: center; }
+	.heading { justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+	.heading :global(.page-header) { margin: 0; }
+	.mode { flex: none; gap: .25rem; padding: .25rem; border-radius: var(--shape-corner-l); background: var(--surface-container-low); }
+	.mode button {
+		position: relative; justify-content: center; font: var(--m3e-type-label-large);
+		border-radius: var(--shape-corner-m); color: var(--on-surface-variant);
+		cursor: pointer; white-space: nowrap; border: none; background: transparent;
+		padding: .5rem 1rem; min-height: 2.375rem; }
+	.mode button[aria-pressed=true] { background: color-mix(in oklab,var(--primary) 15%,var(--surface-container-low)); color: var(--primary); font-weight: 650; }
+	.mode button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+	@container (max-width: 750px) {
+		.friend-page :global(.friend-section) { padding: 1.25rem; }
+	}
+	@container (max-width: 545px) {
+		.heading { align-items: stretch; flex-direction: column; margin-bottom: 1rem; }
+		.mode button { flex: 1; min-height: 2.5rem; padding-inline: .125rem; }
+		.friend-page :global(.friend-section) { padding-inline: 1rem; }
+	}
+}
 
 .friend-section
 	display: block

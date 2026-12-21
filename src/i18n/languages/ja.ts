@@ -40,6 +40,10 @@ export const ja: Translation = {
 	[Key.search]: "検索",
 	[Key.clear]: "クリア",
 
+	[Key.friendList]: "友達一覧",
+	[Key.friendFeed]: "新着記事",
+	[Key.feedEmpty]: "記事はまだありません",
+	[Key.feedError]: "記事を読み込めませんでした",
 	[Key.friends]: "フレンド",
 	[Key.friendsNoResults]: "条件に合うフレンドが見つかりません",
 	[Key.friendsBanner]:

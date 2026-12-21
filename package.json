@@ -24,8 +24,8 @@
 		"tailwindcss-4"
 	],
 	"scripts": {
-		"dev": "node scripts/content/sync.mjs && astro dev",
-		"start": "node scripts/content/sync.mjs && astro dev",
+		"dev": "node scripts/content/sync.mjs && node scripts/friends/sync.mjs --if-missing && astro dev",
+		"start": "node scripts/content/sync.mjs && node scripts/friends/sync.mjs --if-missing && astro dev",
 		"check": "astro check",
 		"content": "node scripts/content/cli.mjs",
 		"content:status": "node scripts/content/status.mjs",
@@ -41,10 +41,11 @@
 		"check:font-schema": "node scripts/check-font-schema.mjs",
 		"skills:package": "node scripts/package-skills.mjs",
 		"check:markdown-manifest": "node scripts/check-markdown-manifest.mjs",
+		"friends:sync": "node scripts/friends/sync.mjs",
 		"anime:sync": "node scripts/anime/sync.mjs",
 		"fonts:check": "node scripts/fonts/check-fonts.mjs",
 		"fonts:subset": "node scripts/fonts/subset-fonts.mjs",
-		"build": "node scripts/content/sync.mjs && astro build && npx pagefind --site dist && node scripts/fonts/check-fonts.mjs",
+		"build": "node scripts/content/sync.mjs && node scripts/friends/sync.mjs --if-missing && astro build && npx pagefind --site dist && node scripts/fonts/check-fonts.mjs",
 		"preview": "astro preview",
 		"lighthouse:collect": "lhci collect --config=lighthouserc.cjs",
 		"lighthouse:assert": "lhci assert --config=lighthouserc.cjs",
@@ -140,6 +141,7 @@
 		"@types/qrcode": "^1.5.6",
 		"@types/sanitize-html": "^2.16.2",
 		"esbuild": "^0.28.2",
+		"fast-xml-parser": "5.11.2",
 		"jsonc-parser": "^3.3.1",
 		"svelte-check": "4.7.8",
 		"vite": "^8.3.6"

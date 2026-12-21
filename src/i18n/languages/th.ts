@@ -39,6 +39,10 @@ export const th: Translation = {
 	[Key.search]: "ค้นหา",
 	[Key.clear]: "ล้าง",
 
+	[Key.friendList]: "รายชื่อเพื่อน",
+	[Key.friendFeed]: "โพสต์ใหม่",
+	[Key.feedEmpty]: "ยังไม่มีโพสต์",
+	[Key.feedError]: "โหลดโพสต์ไม่ได้",
 	[Key.friends]: "เพื่อน",
 	[Key.friendsNoResults]: "ไม่พบเพื่อนที่ตรงกับตัวกรอง",
 	[Key.friendsBanner]: "ยินดีแลกลิงก์ ดูวิธีสมัครได้ที่หน้าเกี่ยวกับ",
