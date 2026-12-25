@@ -1,8 +1,18 @@
 /* Brand-owned atmosphere derived from ETF-Lookthrough. Existing contour texture is unchanged. */
 :root {
+    --eitan-gold: #966513;
+    --eitan-gold-light: #ab761b;
+    --eitan-amber: #805018;
+    --eitan-line: color-mix(in srgb, var(--outline-variant) 66%, transparent);
     --eitan-ambient-green: oklch(0.50 0.075 168 / 0.08);
     --eitan-ambient-teal: oklch(0.42 0.06 182 / 0.06);
     --eitan-focus-glow: color-mix(in oklch, var(--primary) 7%, transparent);
+}
+
+html.dark {
+    --eitan-gold: #e8b54c;
+    --eitan-gold-light: #ffe39a;
+    --eitan-amber: #c88e31;
 }
 
 html.dark body::before {
@@ -28,7 +38,9 @@ html:root {
     --shape-corner-m: 8px;
 }
 html:root .m3-blog-postcard {
-    border: 1px solid color-mix(in oklch, var(--outline-variant) 60%, transparent);
+    border: 1px solid var(--eitan-line);
+    transition: border-color var(--m3e-duration-medium) var(--m3e-easing-standard),
+                box-shadow var(--m3e-duration-medium) var(--m3e-easing-standard);
 }
 
 /* Keep short navigation labels intact when the projects entry is present. */
@@ -105,3 +117,73 @@ html:not(.dark) .custom-md img[src*="/images/posts/diagrams/"][src$="-dark.svg"]
     word-break: keep-all;
     text-wrap: balance;
 }
+
+/* Keep the same visual hierarchy on post, archive, discussion and sidebar surfaces. */
+html:root .top-app-bar:not(.top-app-bar--transparent) {
+    box-shadow: inset 0 -1px var(--eitan-line);
+}
+html:root .top-app-bar__nav-link--active::after {
+    height: 2px;
+    background: var(--eitan-gold);
+}
+html:root .top-app-bar__nav-link--active { color: var(--on-surface); }
+html:root .top-app-bar__nav-link:not(.top-app-bar__nav-link--active):hover {
+    color: var(--primary);
+}
+html:root .home-posts-title {
+    display: flex;
+    align-items: center;
+    gap: var(--m3e-space-4);
+    margin: var(--m3e-space-6) 0 var(--m3e-space-4);
+    letter-spacing: .035em;
+}
+html:root .home-posts-title::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: var(--outline-variant);
+}
+html:root :is(.sidebar-widget .m3-card, .post-card, .comment-section > .m3-card,
+    #content-wrapper > .m3-card, .moment-card) {
+    border: 1px solid var(--eitan-line);
+}
+html:root .m3-profile__accent {
+    width: var(--m3e-space-8);
+    height: 2px;
+    background: var(--eitan-gold);
+}
+html:root .m3-profile__avatar-link { border-radius: var(--shape-corner-m); }
+html:root .sidebar-widget .m3-accent-bar,
+html:root .m3-blog-postcard__title .m3-accent-bar { width: 2px; }
+html:root .m3-blog-postcard__title { gap: var(--m3e-space-3); }
+html:root .m3-blog-postcard .m3-meta-icon {
+    width: var(--m3e-space-4);
+    height: var(--m3e-space-5);
+    background: transparent;
+    color: var(--on-surface-variant);
+}
+html:root .m3-blog-postcard .m3-meta-icon > svg {
+    width: var(--m3e-space-4);
+    height: var(--m3e-space-4);
+}
+html:root .m3-blog-postcard__meta { margin-top: var(--m3e-space-3); gap: var(--m3e-space-4); }
+html:root .m3-blog-postcard .m3-blog-postmeta__item { gap: var(--m3e-space-1); }
+html:root .m3-blog-postcard__desc { color: color-mix(in srgb, var(--on-surface) 32%, var(--on-surface-variant)); }
+html:root .m3-blog-postcard__tags { margin-top: var(--m3e-space-3); }
+html:root .m3-blog-tagbadge {
+    --btn-regular-bg: color-mix(in srgb, var(--primary) 6%, var(--card-bg));
+    --btn-content: color-mix(in srgb, var(--primary) 35%, var(--on-surface-variant));
+    border-radius: var(--shape-corner-xs);
+}
+html:root .m3-blog-postcard:is(:hover, :focus-within) {
+    border-color: color-mix(in srgb, var(--primary) 28%, var(--outline-variant));
+}
+html:root .m3-blog-postcard:is(:hover, :focus-within) .m3-blog-postcard__arrow {
+    color: var(--eitan-gold-light);
+}
+html:root .m3-blog-postcard:is(:hover, :focus-within) .m3-accent-bar {
+    --m3e-accent-bar-color: var(--eitan-gold);
+}
+html:root .page-header__title { letter-spacing: .02em; }
+html:root .page-header__subtitle { line-height: 1.8; }
+html:root .moment-discussion[open] > summary { color: var(--eitan-gold-light); }

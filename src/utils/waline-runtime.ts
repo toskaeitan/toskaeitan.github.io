@@ -85,6 +85,7 @@ class ShironeWaline extends HTMLElement {
 	connectedCallback(): void {
 		this.lifecycle = new AbortController();
 		const { signal } = this.lifecycle;
+		if (this.hasAttribute("data-compact")) this.trackComposerLight(signal);
 		this.setState("loading");
 		this.querySelector(".waline-retry")?.addEventListener(
 			"click",
@@ -173,6 +174,45 @@ class ShironeWaline extends HTMLElement {
 		this.instance = undefined;
 		this.stylesheet?.remove();
 		this.loading = false;
+	}
+
+	private trackComposerLight(signal: AbortSignal): void {
+		const motion = matchMedia(
+			"(pointer: fine) and (prefers-reduced-motion: no-preference)",
+		);
+		let frame = 0;
+		const track = (event: PointerEvent) => {
+			if (
+				!motion.matches ||
+				document.documentElement.classList.contains("motion-reduced")
+			)
+				return;
+			const panel =
+				event.target instanceof Element &&
+				event.target.closest<HTMLElement>(".wl-panel");
+			if (
+				!panel ||
+				(event.type === "pointermove" && !panel.matches(":focus-within"))
+			)
+				return;
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				const rect = panel.getBoundingClientRect();
+				panel.style.setProperty(
+					"--composer-x",
+					`${event.clientX - rect.left}px`,
+				);
+				panel.style.setProperty(
+					"--composer-y",
+					`${event.clientY - rect.top}px`,
+				);
+			});
+		};
+		this.addEventListener("pointerdown", track, { passive: true, signal });
+		this.addEventListener("pointermove", track, { passive: true, signal });
+		signal.addEventListener("abort", () => cancelAnimationFrame(frame), {
+			once: true,
+		});
 	}
 
 	private releaseInputs(): void {

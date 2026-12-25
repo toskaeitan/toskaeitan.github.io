@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		colorSpec: true, // 是否展示 Color Spec 调色规范切换
 		wallpaperMode: true, // 是否展示页面背景（纯色/横幅）切换
 		layoutMode: true, // 是否展示文章列表布局（列表/网格）切换
-		reduceMotion: true, // 是否展示减少动效切换
+		reduceMotion: false, // 是否展示减少动效切换
 		texture: true, // 是否展示背景纹理选择
 	},
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
@@ -48,7 +48,7 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 	texture: {
 		enable: true, // 是否启用背景纹理系统
 		defaultPreset: "topography", // 默认纹理预设："none" | "starlight" | "cyber-dots" | "topography" | "geometric" | "sakura"
-		defaultOpacity: 0.12, // 默认纹理浓度 (0.05 ~ 0.25)
+		defaultOpacity: 0.065, // 默认纹理浓度 (0.05 ~ 0.25)
 		allowMotion: true, // 是否允许背景微动效（开启 reduced-motion 时自动静止）
 	},
 	banner: {

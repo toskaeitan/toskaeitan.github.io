@@ -1,0 +1,75 @@
+---
+// Illustrative volatility skew, not market data. Strike increases to the right;
+// nearer expiries sit at the front. Generate the mesh only at build time.
+const steps = (count: number) =>
+	Array.from({ length: count + 1 }, (_, i) => i / count);
+function project(u: number, v: number) {
+	const strike = 2 * u - 1;
+	const smile = Math.hypot(strike, 0.34) - 0.34 - 0.25 * strike;
+	// Keep the depth offset shallow enough that adjacent slices never cross.
+	const x = 410 * u + 102 * v - 6;
+	const y = 92 + 123 * v - (96 + 24 * v) * smile;
+	return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+}
+function curve(points: ReturnType<typeof project>[]) {
+	return "M" + points.map(({ x, y }) => x + "," + y).join(" ");
+}
+const rows = steps(18).map((v) => curve(steps(64).map((u) => project(u, v))));
+const columns = steps(32).map((u) => curve([project(u, 0), project(u, 1)]));
+const trace = rows[9];
+const markers = [0.1875, 0.5, 0.8125].map((u) => project(u, 0.5));
+---
+<svg class="contour-surface" viewBox="0 -25 500 270" fill="none" aria-hidden="true" focusable="false">
+	<defs>
+		<linearGradient id="eitan-mesh" x1="0" y1="0" x2="0.15" y2="1">
+			<stop stop-color="var(--primary)" stop-opacity=".68" />
+			<stop offset="1" stop-color="var(--primary)" stop-opacity=".12" />
+		</linearGradient>
+	</defs>
+	<g stroke="url(#eitan-mesh)" stroke-width=".8" stroke-linejoin="round">
+		<path d={rows.join("")} />
+		<path d={columns.join("")} opacity=".45" />
+	</g>
+	<path d={trace} stroke="var(--eitan-gold)" stroke-width="1.35" stroke-linejoin="round" />
+	<path d={trace} pathLength="100" class="trace" stroke="var(--eitan-gold-light)" stroke-width="2" stroke-linecap="round" />
+	{markers.map(({x,y}) => <g transform={`translate(${x} ${y})`}>
+		<circle r="9" fill="var(--eitan-gold)" opacity=".13" />
+		<circle r="3.2" stroke="var(--surface)" fill="var(--eitan-gold-light)" />
+	</g>)}
+</svg>
+<style>
+.contour-surface {
+	position: absolute;
+	width: 53%;
+	max-height: 100%;
+	right: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	mask-image: linear-gradient(90deg, transparent, black 22%, black 84%, transparent);
+	pointer-events: none;
+}
+.trace { stroke-dasharray: 5 100; stroke-dashoffset: 5; }
+@media (prefers-reduced-motion: no-preference) {
+	:global(html:not(.motion-reduced)) .trace {
+		animation: follow-curve var(--m3e-duration-ambient-short) linear infinite;
+	}
+}
+@keyframes follow-curve {
+	0%, 18% { stroke-dashoffset: 5; }
+	88%, 100% { stroke-dashoffset: -100; }
+}
+@container intro (max-width: 44rem) {
+	.contour-surface { width: 58%; right: -9%; opacity: .65; }
+}
+@container intro (max-width: 34rem) {
+	.contour-surface {
+		width: 76%;
+		top: auto;
+		bottom: -5%;
+		right: -16%;
+		transform: none;
+		opacity: .65;
+		mask-image: linear-gradient(90deg, transparent 12%, black 70%);
+	}
+}
+</style>

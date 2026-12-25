@@ -1,5 +1,6 @@
 ---
 import Icon from "@components/atoms/display/Icon.svelte";
+import ContourSurface from "@components/molecules/ContourSurface.astro";
 import Key from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { url } from "@utils/url-utils";
@@ -13,12 +14,15 @@ const { projects = [], showMoments = false, showIntro = true } = Astro.props;
 ---
 <section class="home-overview" aria-labelledby={showIntro ? "home-title" : undefined}>
  {showIntro && <div class="home-intro">
+  <ContourSurface />
+  <div class="home-intro-copy">
   <h1 id="home-title">{i18n(Key.homeIntroTitle)}</h1>
   <p>{i18n(Key.homeIntroDescription)}</p>
   <nav class="home-paths" aria-label={i18n(Key.home)}>
    <a href={url('/archive/')} class="m3-state-layer">{i18n(Key.homeRead)}<Icon icon="material-symbols:arrow-forward-rounded" /></a>
    {showMoments && <a href={url('/moments/')} class="m3-state-layer">{i18n(Key.homeNotes)}<Icon icon="material-symbols:arrow-forward-rounded" /></a>}
   </nav>
+  </div>
  </div>}
  <slot />
  {projects.length > 0 && <section class="home-project" aria-labelledby="home-project-heading">
@@ -39,10 +43,60 @@ const { projects = [], showMoments = false, showIntro = true } = Astro.props;
 </section>
 <style>
 .home-overview { margin-bottom: var(--m3e-space-8); }
-.home-intro { padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem); background: var(--surface-container); border-radius: var(--shape-corner-m); }
-h1 { margin: 0; max-width: 18ch; font-size: clamp(1.9rem, 3.2vw, 2.8rem); font-weight: 600; line-height: 1.55; text-wrap: balance; color: var(--on-surface); }
-.home-intro p { max-width: 34em; margin: var(--m3e-space-4) 0 var(--m3e-space-8); color: var(--on-surface-variant); font-size: 1rem; line-height: 1.9; }
-.home-paths { display: flex; flex-wrap: wrap; gap: var(--m3e-space-6); }
+.home-intro {
+    position: relative;
+    isolation: isolate;
+    container: intro / inline-size;
+    overflow: hidden;
+    border-radius: var(--shape-corner-l);
+    border: 1px solid var(--eitan-line);
+    background:
+        radial-gradient(ellipse at 78% 54%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 52%),
+        var(--card-bg);
+}
+.home-intro-copy {
+    position: relative;
+    padding: clamp(2rem, 4.6cqi, 3.5rem);
+    padding-right: 0;
+    width: 51%;
+}
+h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 4.4cqi, 3rem);
+    font-weight: 600;
+    line-height: 1.42;
+    letter-spacing: .02em;
+    text-wrap: balance;
+    color: var(--on-surface);
+}
+.home-intro p {
+    max-width: 24em;
+    margin: var(--m3e-space-3) 0 var(--m3e-space-6);
+    color: var(--on-surface-variant);
+    font-size: 1rem;
+    line-height: 1.9;
+    text-wrap: balance;
+}
+.home-paths { display: flex; flex-wrap: wrap; gap: var(--m3e-space-5); }
+.home-paths a:first-child {
+    padding-inline: var(--m3e-space-4);
+    background-color: var(--primary-container);
+    border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
+    border-radius: var(--shape-corner-m);
+    color: var(--on-primary-container);
+    text-decoration: none;
+}
+.home-paths a { font: var(--m3e-type-label-large); }
+.home-paths :global(svg) { transition: transform var(--m3e-duration-medium) var(--m3e-easing-standard); }
+.home-paths a:is(:hover,:focus-visible) :global(svg) { transform: translateX(var(--m3e-space-1)); }
+@container intro (max-width: 44rem) {
+    .home-intro-copy { width: 56%; padding: var(--m3e-space-6) 0 var(--m3e-space-6) var(--m3e-space-6); }
+}
+@container intro (max-width: 34rem) {
+    .home-intro-copy { width: 100%; padding: var(--m3e-space-6) var(--m3e-space-5) var(--m3e-space-8); }
+    .home-intro p { max-width: 18em; margin-bottom: var(--m3e-space-6); }
+    .home-paths { gap: var(--m3e-space-3); }
+}
 a { display: inline-flex; align-items: center; gap: var(--m3e-space-2); color: var(--primary); text-decoration: none; min-height: 2.75rem; }
 a:hover { text-decoration: underline; text-underline-offset: .3em; }
 a:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }

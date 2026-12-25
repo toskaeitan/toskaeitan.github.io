@@ -822,20 +822,75 @@ const walineStylus = `
 	.shirone-waline-wrapper .wl-info > .wl-btn
 		flex: 1 1 auto
 
+// A narrow leading light travels along the lower edge, with a slower wash behind the text.
+@keyframes waline-rail-flow
+	from
+		background-position: -31% 50%
+	to
+		background-position: 130% 50%
+
+@keyframes waline-scan
+	0%, 18%
+		background-position: center, 200% 50%
+	76%, 100%
+		background-position: center, -100% 50%
+
 // One composer for the nickname-only form. Keep the full SDK layout for other configurations.
 .shirone-waline-wrapper[data-compact]
 	container-type: inline-size
 	--waline-avatar-radius: var(--shape-corner-full)
+	// Match the two independent tempos of the ETF portfolio flow.
+	--composer-rail-duration: 4.2s
+	--composer-scan-duration: 6s
 
 	.wl-panel
+		position: relative
+		isolation: isolate
 		gap: 0
 		border: 1px solid var(--outline-variant)
 		border-radius: var(--shape-corner-l)
-		background: var(--surface-container-low)
+		// The default border covers the gradient until focus, without resizing the panel.
+		background: linear-gradient(var(--surface-container-low), var(--surface-container-low)) padding-box, linear-gradient(115deg, var(--eitan-amber), var(--eitan-gold-light) 32%, var(--eitan-gold) 65%, var(--eitan-amber)) border-box
 		transition: border-color var(--m3e-duration-short) var(--m3e-easing-standard)
 
-	.wl-panel:focus-within
-		border-color: var(--primary)
+	.wl-panel:has(.wl-input:focus),
+	.wl-panel:has(.wl-editor:focus),
+	.wl-panel:has(.emoji-input:focus)
+		border-color: transparent
+		--composer-rail: waline-rail-flow
+		--composer-wash: waline-scan
+		--composer-light: 1
+
+	// The effects sit below the controls, including the resizer and reply buttons.
+	.wl-panel::before, .wl-panel::after
+		content: ""
+		position: absolute
+		pointer-events: none
+		z-index: -1
+		opacity: var(--composer-light, 0)
+		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard)
+
+	.wl-panel::before
+		inset: 0
+		border-radius: inherit
+		background-image: radial-gradient(circle 17rem at var(--composer-x, 50%) var(--composer-y, 0%), unquote("color-mix(in srgb, var(--eitan-gold) 10%, transparent)"), transparent 72%), linear-gradient(100deg, transparent 28%, unquote("color-mix(in srgb, var(--eitan-gold-light) 7%, transparent)") 50%, transparent 72%)
+		background-size: 100% 100%, 200% 100%
+		background-repeat: no-repeat
+		background-position: center, 200% 50%
+
+	.wl-panel::after
+		inset-inline: var(--shape-corner-l)
+		bottom: -1px
+		height: 2px
+		background: linear-gradient(90deg, transparent, var(--eitan-gold-light), transparent) -31% 50% / 22% 100% no-repeat
+		filter: drop-shadow(0 0 var(--m3e-space-1) var(--eitan-gold))
+
+	@media (prefers-reduced-motion: no-preference) and (forced-colors: none)
+		:root:not(.motion-reduced) & .wl-panel::before
+			animation: var(--composer-wash, none) var(--composer-scan-duration) var(--m3e-easing-standard) -0.85s infinite
+
+		:root:not(.motion-reduced) & .wl-panel::after
+			animation: var(--composer-rail, none) var(--composer-rail-duration) linear -0.45s infinite
 
 	.wl-header
 		display: flex
@@ -866,15 +921,16 @@ const walineStylus = `
 		padding: 0
 		cursor: text
 
-	.wl-header-item:focus-within label, .wl-header label .waline-icon
+	.wl-header label .waline-icon
 		color: var(--primary)
+
+	.wl-header-item:focus-within label, .wl-header-item:focus-within label .waline-icon
+		color: var(--eitan-gold-light)
 
 	.wl-header input.wl-input
 		width: 100%
 		font: var(--m3e-type-body-large)
-
-	.wl-header input.wl-input:focus-visible
-		box-shadow: inset 0 -2px var(--primary)
+		caret-color: var(--eitan-gold-light)
 
 	.wl-panel > .wl-editor, .wl-panel > .emoji-input
 		order: 0
@@ -884,12 +940,9 @@ const walineStylus = `
 		border-radius: 0
 		box-shadow: none
 		background: transparent
+		caret-color: var(--eitan-gold-light)
 		font: var(--m3e-type-body-large)
 		line-height: 1.8
-
-	.wl-panel > .wl-editor:focus-visible
-		outline: 1px solid var(--primary)
-		outline-offset: -1px
 
 	.wl-footer
 		margin: 0
@@ -980,6 +1033,11 @@ const walineStylus = `
 		background: var(--surface-container-low)
 		border: none
 		box-shadow: none
+
+@media (forced-colors: active)
+	.shirone-waline-wrapper[data-compact] .wl-panel :focus-visible
+		outline: 2px solid Highlight
+		outline-offset: -2px
 
 @container (max-width: 26rem)
 	.shirone-waline-wrapper[data-compact]
