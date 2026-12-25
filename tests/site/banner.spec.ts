@@ -325,7 +325,10 @@ test.describe("banner wallpaper", () => {
 	test("detaches initial picture sources on dark desktop and mobile entries", async ({
 		page,
 	}) => {
-		await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+		await page.addInitScript(() => {
+			localStorage.setItem("theme", "dark");
+			localStorage.setItem("wallpaper-mode", "banner");
+		});
 		for (const viewport of [
 			{ width: 1440, height: 1000 },
 			{ width: 390, height: 844 },
@@ -333,6 +336,11 @@ test.describe("banner wallpaper", () => {
 			await page.setViewportSize(viewport);
 			await page.goto("/", { waitUntil: "domcontentloaded" });
 			await waitForBannerState(page, true);
+			await expect.poll(() =>
+				page.locator(".banner-stage__image--active").evaluate(
+					(image: HTMLImageElement) => image.naturalWidth,
+				),
+			).toBeGreaterThan(0);
 			await expect(
 				page.locator(".banner-stage__media picture source"),
 			).toHaveCount(0);
@@ -492,7 +500,7 @@ test.describe("banner wallpaper", () => {
 		await expectWaveGeometry(page, "1");
 	});
 
-	test("solid preference persists after SSR banner discovery", async ({
+	test("solid background skips banner downloads", async ({
 		page,
 	}) => {
 		await page.addInitScript(() =>
@@ -505,8 +513,9 @@ test.describe("banner wallpaper", () => {
 		await expect(page.locator("#banner-wrapper")).toBeHidden();
 		await expect(page.locator(".banner-waves")).toBeHidden();
 		await expectCompactTop(page);
-		expect(requests).toHaveLength(1);
-		expect(isBannerVariant(requests[0], "desktop")).toBe(true);
+		expect(requests).toHaveLength(0);
+		await expect(page.locator("#banner-wrapper picture source")).toHaveCount(0);
+		await expect(page.locator("#banner-wrapper img[src]")).toHaveCount(0);
 	});
 
 	test("display settings switches modes immediately and persists", async ({

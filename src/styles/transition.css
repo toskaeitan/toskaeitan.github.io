@@ -2,17 +2,16 @@
 
 /* Page transition animations with Swup */
 html.is-changing .transition-swup-fade {
-    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
+    transition: opacity calc(var(--m3e-duration-short) * 0.6) var(--m3e-easing-standard);
 }
 html.is-animating .transition-swup-fade {
     opacity: 0;
-    transform: translateY(1rem);
 }
 
 /* Fade-in animations for components */
 @keyframes fade-in-up {
     0% {
-        transform: translateY(2rem);
+        transform: translateY(var(--m3e-space-2));
         opacity: 0;
     }
     100% {
@@ -24,7 +23,7 @@ html.is-animating .transition-swup-fade {
 /* Main components */
 .onload-animation {
     opacity: 0;
-    animation: 300ms fade-in-up;
+    animation: fade-in-up var(--m3e-duration-short) var(--m3e-easing-standard);
     animation-fill-mode: forwards;
 }
 #navbar {
@@ -38,9 +37,6 @@ html.is-animating .transition-swup-fade {
 }
 #swup-container {
     outline: none;
-}
-#content-wrapper {
-    animation-delay: var(--content-delay);
 }
 .footer {
     animation-delay: 250ms;

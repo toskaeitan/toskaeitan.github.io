@@ -1,11 +1,8 @@
-/* Brand-owned atmosphere derived from ETF-Lookthrough. Existing contour texture is unchanged. */
 :root {
     --eitan-gold: #966513;
     --eitan-gold-light: #ab761b;
     --eitan-amber: #805018;
     --eitan-line: color-mix(in srgb, var(--outline-variant) 66%, transparent);
-    --eitan-ambient-green: oklch(0.50 0.075 168 / 0.08);
-    --eitan-ambient-teal: oklch(0.42 0.06 182 / 0.06);
     --eitan-focus-glow: color-mix(in oklch, var(--primary) 7%, transparent);
 }
 
@@ -15,15 +12,20 @@ html.dark {
     --eitan-amber: #c88e31;
 }
 
+/* The lossless, dithered gradient sits below the independent contour lines. */
 html.dark body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -21;
     pointer-events: none;
-    background:
-        radial-gradient(ellipse at 12% 12%, var(--eitan-ambient-green), transparent 46%),
-        radial-gradient(ellipse at 90% 70%, var(--eitan-ambient-teal), transparent 48%);
+    background: url("../assets/images/eitan-gradient.webp") center / 100% 100% no-repeat;
+}
+
+@media (max-width: 600px) {
+    html.dark body::before {
+        background-image: url("../assets/images/eitan-gradient-mobile.webp");
+    }
 }
 
 /* Hover uses the existing card elevation; light is restrained to the active reading target. */

@@ -30,16 +30,20 @@ const markers = [0.28125, 0.5, 0.75].map((u) => project(u, 0.5));
 		</linearGradient>
 		<linearGradient id="eitan-feather">
 			<stop stop-color="white" stop-opacity="0" />
-			<stop offset=".2" stop-color="white" stop-opacity=".12" />
-			<stop offset=".4" stop-color="white" stop-opacity=".75" />
-			<stop offset=".5" stop-color="white" />
-			<stop offset=".6" stop-color="white" stop-opacity=".75" />
-			<stop offset=".8" stop-color="white" stop-opacity=".12" />
+			<stop offset=".25" stop-color="white" stop-opacity=".07" />
+			<stop offset=".5" stop-color="white" stop-opacity=".28" />
+			<stop offset=".68" stop-color="white" stop-opacity=".86" />
+			<stop offset=".75" stop-color="white" />
+			<stop offset=".82" stop-color="white" stop-opacity=".78" />
+			<stop offset=".94" stop-color="white" stop-opacity=".08" />
 			<stop offset="1" stop-color="white" stop-opacity="0" />
 		</linearGradient>
 		<mask id="eitan-glint" maskUnits="userSpaceOnUse" x="0" y="-25" width="500" height="270">
 			<rect class="trace" x="-120" y="-25" width="120" height="270" fill="url(#eitan-feather)" />
 		</mask>
+		<filter id="eitan-trace-glow" color-interpolation-filters="sRGB">
+			<feGaussianBlur stdDeviation="3.2" />
+		</filter>
 	</defs>
 	<g stroke="url(#eitan-mesh)" stroke-width=".8" stroke-linejoin="round">
 		<path d={rows.join("")} />
@@ -47,7 +51,10 @@ const markers = [0.28125, 0.5, 0.75].map((u) => project(u, 0.5));
 	</g>
 	<g stroke="var(--eitan-gold)" stroke-width="1.35" stroke-linejoin="round">
 		<path id="eitan-ridge" d={trace} />
-		<use href="#eitan-ridge" mask="url(#eitan-glint)" stroke="var(--eitan-gold-light)" />
+		<g mask="url(#eitan-glint)">
+			<use href="#eitan-ridge" stroke-width="var(--glint-halo, 6)" opacity=".75" filter="url(#eitan-trace-glow)" />
+			<use href="#eitan-ridge" stroke-width="var(--glint-core, 2.1)" stroke="color-mix(in srgb, var(--eitan-gold-light) 45%, var(--on-surface))" />
+		</g>
 	</g>
 	{markers.map(({x,y}) => <g transform={`translate(${x} ${y})`}>
 		<circle r="9" fill="var(--eitan-gold)" opacity=".13" />
@@ -67,12 +74,13 @@ const markers = [0.28125, 0.5, 0.75].map((u) => project(u, 0.5));
 }
 @media (prefers-reduced-motion: no-preference) {
 	:global(html:not(.motion-reduced)) .trace {
-		animation: follow-curve var(--m3e-duration-ambient-short) linear infinite;
+		/* Start on the rising slope and loop through the faded ends without a pause. */
+		animation: follow-curve calc(var(--m3e-duration-ambient-short) * .7) linear calc(var(--m3e-duration-ambient-short) * -.25) infinite;
 	}
 }
 @keyframes follow-curve {
-	0%, 8% { transform: translateX(0); }
-	96%, 100% { transform: translateX(620px); }
+	from { transform: translateX(0); }
+	to { transform: translateX(560px); }
 }
 @container intro (max-width: 44rem) {
 	.contour-surface { width: 58%; right: -9%; opacity: .65; }
@@ -84,8 +92,11 @@ const markers = [0.28125, 0.5, 0.75].map((u) => project(u, 0.5));
 		bottom: -5%;
 		right: -16%;
 		transform: none;
-		opacity: .65;
-		mask-image: linear-gradient(90deg, transparent 12%, black 70%);
+		/* Preserve a visible moving highlight when the SVG is scaled to phone width. */
+		--glint-halo: 8;
+		--glint-core: 3.25;
+		opacity: .82;
+		mask-image: linear-gradient(90deg, transparent 14%, black 51%);
 	}
 }
 </style>

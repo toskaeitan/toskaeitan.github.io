@@ -163,13 +163,16 @@ const carouselFadeDuration = Math.min(
 	3000,
 );
 const carouselAnimation = siteConfig.banner.carousel?.animation ?? "ken-burns";
+// Leave both src and picture sources empty when the default banner is off.
+// syncBanner loads the active image if a visitor has opted back in.
+const showInitialBanner = siteConfig.wallpaperMode.defaultMode === "banner";
 const initialDesktopSrc = desktopImages.light[0] ?? "";
 const initialMobileSrc = mobileImages.light[0] ?? "";
 const initialSrc = initialDesktopSrc || initialMobileSrc;
-const initialDesktopImage = desktopLightResponsive[0];
-const initialMobileImage = mobileLightResponsive[0];
+const initialDesktopImage = showInitialBanner ? desktopLightResponsive[0] : undefined;
+const initialMobileImage = showInitialBanner ? mobileLightResponsive[0] : undefined;
 const initialImage = initialDesktopImage ?? initialMobileImage;
-const initialMobileBanner = page === "home";
+const initialMobileBanner = showInitialBanner && page === "home";
 ---
 
 <section

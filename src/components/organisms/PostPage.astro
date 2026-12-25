@@ -6,9 +6,6 @@ import PostCard from "./PostCard.astro";
 
 const { page } = Astro.props;
 
-let delay = 0;
-const interval = 50;
-
 const { mode, cover, cardWidth } = postListConfig.layout;
 ---
 
@@ -39,8 +36,6 @@ const { mode, cover, cardWidth } = postListConfig.layout;
                 image={entry.data.image}
                 description={entry.data.description}
                 draft={entry.data.draft}
-                class:list="onload-animation"
-                style={`animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`}
             ></PostCard>
         ))}
     </div>

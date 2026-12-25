@@ -345,7 +345,6 @@ const setup = () => {
 			document.getElementById('page-height-extend')?.classList.add('hidden');
 		}, 200);
 	}
-	window.swup.hooks.on('link:click', () => document.documentElement.style.setProperty('--content-delay', '0ms'));
 	window.swup.hooks.on('visit:start', () => {
 		window.clearTimeout(finishTimer);
 		visitActive = true;
