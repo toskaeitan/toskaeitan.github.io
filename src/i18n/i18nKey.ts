@@ -41,6 +41,11 @@ enum I18nKey {
 	search = "search",
 	clear = "clear",
 
+	guestbook = "guestbook",
+	guestbookIntro = "guestbookIntro",
+	guestbookLocal = "guestbookLocal",
+	guestbookHint = "guestbookHint",
+	guestbookOwner = "guestbookOwner",
 	friendList = "friendList",
 	friendFeed = "friendFeed",
 	feedEmpty = "feedEmpty",

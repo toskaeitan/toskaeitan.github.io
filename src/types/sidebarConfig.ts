@@ -30,6 +30,7 @@ export type SidebarPage =
 	| "notFound" // 404 页面
 	| "home" // 首页（[...page].astro 及其分页）
 	| "archive" // 归档
+	| "guestbook" // 留言板
 	| "friends" // 友链
 	| "moments" // 动态
 	| "anime" // 番剧收藏

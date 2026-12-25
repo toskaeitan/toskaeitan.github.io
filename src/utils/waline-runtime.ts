@@ -509,6 +509,18 @@ class ShironeWaline extends HTMLElement {
 		]);
 		try {
 			const options = JSON.parse(walineOptions);
+			if (options.texRenderer === true) {
+				const { default: katex } = await import("katex");
+				options.texRenderer = (displayMode: boolean, tex: string) =>
+					katex.renderToString(tex, {
+						displayMode,
+						output: "mathml",
+						throwOnError: false,
+						trust: false,
+						maxSize: 12,
+						maxExpand: 300,
+					});
+			}
 			const [, , emoji] = await Promise.all([
 				loadScriptOnce(walineScriptUrl, RESOURCE_TIMEOUT_MS),
 				this.loadStylesheet(walineStyleUrl, signal),

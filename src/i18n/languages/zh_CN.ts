@@ -41,6 +41,11 @@ export const zh_CN: Translation = {
 	[Key.clear]: "清除",
 
 	[Key.friendList]: "友链列表",
+	[Key.guestbook]: "留言板",
+	[Key.guestbookIntro]: "想和我聊点什么？留下昵称就能留言，也可以回复其他人。",
+	[Key.guestbookLocal]: "本机预览 · 留言只保存在这台 Mac 上",
+	[Key.guestbookHint]: "支持 Markdown 和 LaTeX 公式。留言和回复公开可见，含链接等内容可能需要审核。",
+	[Key.guestbookOwner]: "博主",
 	[Key.friendFeed]: "友站动态",
 	[Key.feedEmpty]: "暂无文章",
 	[Key.feedError]: "暂时无法读取友站动态",

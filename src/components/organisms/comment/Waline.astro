@@ -4,6 +4,7 @@ import Icon from "@components/atoms/display/Icon.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { guestbookLocal } from "@/config/guestbookConfig";
 import stylus from "stylus";
 import type { CommentContext, WalineConfig } from "@/types/commentConfig";
 
@@ -39,6 +40,7 @@ const resolvedLang =
 // 选项以 JSON 传给浏览器，只能携带数据；JSON 会丢弃的回调已由 resolveCommentOptions 拒绝。
 const options = {
 	...clientOptions,
+	locale: {...clientOptions.locale, placeholder: i18n(I18nKey.guestbookHint)},
 	path: context.path,
 	lang: resolvedLang,
 	// 颜色由下方局部语义 token 跟随站点切换，无需 SDK 注入全局暗色样式。
@@ -848,8 +850,10 @@ const walineStyles = await new Promise<string>((resolve, reject) => {
 });
 ---
 
+{guestbookLocal && <p class="waline-local">{i18n(I18nKey.guestbookLocal)}</p>}
 <shirone-waline
 	class="shirone-waline-wrapper"
+	style={{"--owner-label": JSON.stringify(i18n(I18nKey.guestbookOwner))}}
 	data-waline-script-url={scriptUrl}
 	data-waline-style-url={styleUrl}
 	data-waline-options={JSON.stringify(options)}
@@ -932,3 +936,19 @@ const walineStyles = await new Promise<string>((resolve, reject) => {
 <script>
 	import "@utils/waline-runtime";
 </script>
+
+<style>
+	.waline-local { color: var(--primary); font: var(--m3e-type-label-large); margin-block: var(--m3e-space-3); }
+	/* Only Waline's authenticated admin icon authorizes this badge. */
+	.shirone-waline-wrapper :global(.wl-head > .wl-badge) { display: none; }
+	.shirone-waline-wrapper :global(.wl-card-item:has(> .wl-user .administrator-icon) > .wl-card > .wl-head > .wl-nick)::after {
+		content: var(--owner-label);
+		margin-inline-start: var(--m3e-space-2);
+		padding: var(--m3e-space-1) var(--m3e-space-2);
+		font: var(--m3e-type-label-small);
+		border-radius: var(--shape-corner-s);
+		background: var(--primary-container);
+		color: var(--on-primary-container);
+	}
+	.shirone-waline-wrapper :global(math[display="block"]) { overflow-x: auto; padding-block: .4em; }
+</style>

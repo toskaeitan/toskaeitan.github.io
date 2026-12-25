@@ -7,7 +7,9 @@ import { resolveImageAsset } from "@utils/asset-utils";
 import { getSortedMoments } from "@utils/content-utils";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { url } from "@utils/url-utils";
-import { momentsConfig, profileConfig } from "@/config";
+import Waline from "@components/organisms/comment/Waline.astro";
+import { commentConfig, resolveCommentOptions } from "@/config/commentConfig";
+import { momentsConfig, profileConfig, siteConfig } from "@/config";
 
 if (!momentsConfig.enable) {
 	return Astro.redirect("/404/");
@@ -19,6 +21,7 @@ const pageDescription = resolveI18nText(
 	I18nKey.momentsBanner,
 );
 
+const comments = resolveCommentOptions(commentConfig);
 const moments = await getSortedMoments();
 const avatarAsset = await resolveImageAsset(profileConfig.avatar ?? "");
 let avatar = typeof avatarAsset === "string" ? avatarAsset : avatarAsset.src;
@@ -55,5 +58,8 @@ const author = {
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription} page="moments">
-    <MomentSection {moments} {author} title={pageTitle} subtitle={pageDescription} client:visible></MomentSection>
+    {comments?.provider === "waline" && <template id="moment-comments">
+        <Waline config={comments.waline} lazy={false} context={{title:pageTitle, path:"/moments/", key:"moments", language:siteConfig.lang}} />
+    </template>}
+    <MomentSection commentsEnabled={comments?.provider === "waline"} {moments} {author} title={pageTitle} subtitle={pageDescription} client:visible></MomentSection>
 </MainGridLayout>

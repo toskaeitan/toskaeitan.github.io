@@ -42,6 +42,11 @@ export const es: Translation = {
 	[Key.clear]: "Borrar",
 
 	[Key.friendList]: "Amigos",
+	[Key.guestbook]: "Libro de visitas",
+	[Key.guestbookIntro]: "Escribe un mensaje o responde con un alias.",
+	[Key.guestbookLocal]: "Vista previa local · Los mensajes se guardan en este Mac",
+	[Key.guestbookHint]: "Admite Markdown. Los mensajes son públicos. Evita los datos personales.",
+	[Key.guestbookOwner]: "Autor",
 	[Key.friendFeed]: "Novedades",
 	[Key.feedEmpty]: "Aún no hay artículos",
 	[Key.feedError]: "No se pudieron cargar los artículos",

@@ -80,6 +80,7 @@ export function resolvePageKey(
 	if (url.searchParams.has("tag")) return "tags";
 	if (pathname === "/graph") return "graph";
 	if (pathname === "/archive") return "archive";
+	if (pathname === "/guestbook") return "guestbook";
 	if (pathname === "/friends") return "friends";
 	if (pathname === "/moments") return "moments";
 	if (pathname === "/anime") return "anime";

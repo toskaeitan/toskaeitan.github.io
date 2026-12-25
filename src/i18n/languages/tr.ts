@@ -42,6 +42,11 @@ export const tr: Translation = {
 	[Key.clear]: "Temizle",
 
 	[Key.friendList]: "Arkadaşlar",
+	[Key.guestbook]: "Ziyaretçi defteri",
+	[Key.guestbookIntro]: "Bir takma adla mesaj yazın veya yanıtlayın.",
+	[Key.guestbookLocal]: "Yerel önizleme · Mesajlar yalnızca bu Mac’te saklanır",
+	[Key.guestbookHint]: "Markdown desteklenir. Mesajlar herkese açıktır. Kişisel bilgi paylaşmayın.",
+	[Key.guestbookOwner]: "Blog sahibi",
 	[Key.friendFeed]: "Yeni yazılar",
 	[Key.feedEmpty]: "Henüz yazı yok",
 	[Key.feedError]: "Yazılar yüklenemedi",

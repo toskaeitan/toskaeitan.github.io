@@ -42,6 +42,11 @@ export const vi: Translation = {
 	[Key.clear]: "Xóa",
 
 	[Key.friendList]: "Bạn bè",
+	[Key.guestbook]: "Sổ lưu bút",
+	[Key.guestbookIntro]: "Chỉ cần biệt danh để gửi hoặc trả lời tin nhắn.",
+	[Key.guestbookLocal]: "Xem trước · Chỉ lưu trên máy Mac này",
+	[Key.guestbookHint]: "Hỗ trợ Markdown. Tin nhắn và phản hồi đều công khai. Không ghi thông tin riêng tư.",
+	[Key.guestbookOwner]: "Chủ blog",
 	[Key.friendFeed]: "Bài viết mới",
 	[Key.feedEmpty]: "Chưa có bài viết",
 	[Key.feedError]: "Không tải được bài viết",

@@ -42,6 +42,11 @@ export const ko: Translation = {
 	[Key.clear]: "지우기",
 
 	[Key.friendList]: "친구 목록",
+	[Key.guestbook]: "방명록",
+	[Key.guestbookIntro]: "닉네임만으로 글이나 답글을 남겨 보세요.",
+	[Key.guestbookLocal]: "로컬 미리보기 · 이 Mac에만 저장됩니다",
+	[Key.guestbookHint]: "Markdown 지원. 글과 답글은 공개되니 개인 정보는 적지 마세요.",
+	[Key.guestbookOwner]: "블로그 주인",
 	[Key.friendFeed]: "새 글",
 	[Key.feedEmpty]: "아직 글이 없습니다",
 	[Key.feedError]: "글을 불러오지 못했습니다",

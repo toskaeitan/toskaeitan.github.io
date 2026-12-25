@@ -42,6 +42,11 @@ export const en: Translation = {
 	[Key.clear]: "Clear",
 
 	[Key.friendList]: "Friends",
+	[Key.guestbook]: "Guestbook",
+	[Key.guestbookIntro]: "Leave a note or reply to someone with just a nickname.",
+	[Key.guestbookLocal]: "Local preview · Messages stay on this Mac",
+	[Key.guestbookHint]: "Markdown supported. Messages and replies are public. Keep personal details private.",
+	[Key.guestbookOwner]: "Blog owner",
 	[Key.friendFeed]: "Latest posts",
 	[Key.feedEmpty]: "No posts yet",
 	[Key.feedError]: "Could not load posts",

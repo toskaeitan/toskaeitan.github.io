@@ -24,17 +24,34 @@ export type MomentAuthor = {
 };
 
 let {
+	commentsEnabled = false,
 	moment,
 	author,
 	/** stagger 入场延迟 ms（由列表传入：第 i 项 i × step） */
 	delay = 0,
 	class: className = "",
 }: {
+	commentsEnabled?: boolean;
 	moment: MomentItem;
 	author: MomentAuthor;
 	delay?: number;
 	class?: string;
 } = $props();
+
+function openComments(event: Event) {
+	const panel = event.currentTarget as HTMLDetailsElement;
+	if (!panel.open || panel.querySelector("shirone-waline")) return;
+	const template =
+		document.querySelector<HTMLTemplateElement>("#moment-comments");
+	if (!template) return;
+	const content = template.content.cloneNode(true) as DocumentFragment;
+	const widget = content.querySelector<HTMLElement>("shirone-waline");
+	if (!widget?.dataset.walineOptions) return;
+	const options = JSON.parse(widget.dataset.walineOptions);
+	options.path = `/moments/${moment.id}/`;
+	widget.dataset.walineOptions = JSON.stringify(options);
+	panel.append(content);
+}
 
 const publishedAt = $derived(new Date(moment.published));
 const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
@@ -102,6 +119,11 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 			{/if}
 		</footer>
 	{/if}
+    {#if commentsEnabled}
+        <details class="moment-discussion" ontoggle={openComments} data-pagefind-ignore>
+            <summary><Icon icon="material-symbols:chat-bubble-outline-rounded" aria-hidden="true" />{i18n(I18nKey.comments)}</summary>
+        </details>
+    {/if}
 </article>
 
 <style lang="stylus">
@@ -214,4 +236,18 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 
 	@media (max-width: bp-sm - 1px)
 		padding: 0.875rem 1rem
+
+.moment-discussion
+	min-width: 0
+	width: 100%
+	summary
+		display: inline-flex
+		align-items: center
+		gap: var(--m3e-space-2)
+		color: var(--primary)
+		font: var(--m3e-type-label-large)
+		min-height: 2.75rem
+		cursor: pointer
+	&[open] summary
+		margin-bottom: var(--m3e-space-3)
 </style>

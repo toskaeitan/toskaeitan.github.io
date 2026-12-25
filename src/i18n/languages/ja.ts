@@ -41,6 +41,11 @@ export const ja: Translation = {
 	[Key.clear]: "クリア",
 
 	[Key.friendList]: "友達一覧",
+	[Key.guestbook]: "ゲストブック",
+	[Key.guestbookIntro]: "ニックネームだけで投稿・返信できます。",
+	[Key.guestbookLocal]: "ローカルプレビュー · この Mac にのみ保存されます",
+	[Key.guestbookHint]: "Markdown 対応。投稿と返信は公開されます。個人情報は書かないでください。",
+	[Key.guestbookOwner]: "管理人",
 	[Key.friendFeed]: "新着記事",
 	[Key.feedEmpty]: "記事はまだありません",
 	[Key.feedError]: "記事を読み込めませんでした",

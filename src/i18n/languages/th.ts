@@ -40,6 +40,11 @@ export const th: Translation = {
 	[Key.clear]: "ล้าง",
 
 	[Key.friendList]: "รายชื่อเพื่อน",
+	[Key.guestbook]: "สมุดเยี่ยม",
+	[Key.guestbookIntro]: "ฝากข้อความหรือตอบกลับได้ด้วยชื่อเล่น",
+	[Key.guestbookLocal]: "ตัวอย่างในเครื่อง · บันทึกเฉพาะใน Mac นี้",
+	[Key.guestbookHint]: "รองรับ Markdown ข้อความและคำตอบเป็นสาธารณะ อย่าใส่ข้อมูลส่วนตัว",
+	[Key.guestbookOwner]: "เจ้าของบล็อก",
 	[Key.friendFeed]: "โพสต์ใหม่",
 	[Key.feedEmpty]: "ยังไม่มีโพสต์",
 	[Key.feedError]: "โหลดโพสต์ไม่ได้",

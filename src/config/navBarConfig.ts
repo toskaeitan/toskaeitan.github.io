@@ -6,6 +6,7 @@ import { albumsConfig } from "@/config/albumsConfig";
 import { animeConfig } from "@/config/animeConfig";
 import { compassConfig } from "@/config/compassConfig";
 import { devicesConfig } from "@/config/devicesConfig";
+import { guestbookServer } from "@/config/guestbookConfig";
 import { friendsConfig } from "@/config/friendsConfig";
 import { gamesConfig } from "@/config/gamesConfig";
 import { momentsConfig } from "@/config/momentsConfig";
@@ -44,6 +45,12 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		url: "/archive/",
 		icon: "material-symbols:archive-outline-rounded",
 		pageKey: "archive",
+	},
+	Guestbook: {
+		name: i18n(I18nKey.guestbook),
+		url: "/guestbook/",
+		icon: "material-symbols:chat-bubble-outline-rounded",
+		pageKey: "guestbook",
 	},
 	Friends: {
 		name: i18n(I18nKey.friends),
@@ -155,7 +162,7 @@ const defaultNavBarConfig: NavBarConfig = {
 		{
 			name: i18n(I18nKey.more),
 			icon: "material-symbols:apps-rounded",
-			children: [LinkPresets.Categories, LinkPresets.Tags, LinkPresets.Friends, LinkPresets.About],
+			children: [LinkPresets.Categories, LinkPresets.Tags, LinkPresets.Friends, LinkPresets.Guestbook, LinkPresets.About],
 		},
 		LinkPresets.GitHub,
 	],
@@ -178,6 +185,7 @@ function resolveName(name: string): string {
  * 关闭判定只看配置，与导航结构无关，因此默认结构与内容仓声明式条目共用同一张表。
  */
 const unavailableFeatureRoutes: ReadonlySet<string> = new Set([
+	...(guestbookServer ? [] : ["/guestbook"]),
 	...(friendsConfig.enable ? [] : ["/friends"]),
 	...(momentsConfig.enable ? [] : ["/moments"]),
 	...(animeConfig.enable ? [] : ["/anime"]),

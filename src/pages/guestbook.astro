@@ -1,0 +1,28 @@
+---
+import Card from "@components/atoms/display/Card.svelte";
+import PageHeader from "@components/molecules/PageHeader.svelte";
+import Waline from "@components/organisms/comment/Waline.astro";
+import Key from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { commentConfig } from "@/config/commentConfig";
+import { guestbookServer } from "@/config/guestbookConfig";
+import { siteConfig } from "@/config/siteConfig";
+
+if (!guestbookServer || !commentConfig.waline) return Astro.redirect("/404/");
+const title = i18n(Key.guestbook);
+const description = i18n(Key.guestbookIntro);
+const context = { title, path: "/guestbook/", key: "guestbook", language: siteConfig.lang };
+const config = commentConfig.waline;
+---
+<MainGridLayout title={title} {description} page="guestbook">
+	<Card color="var(--card-bg)" radius="l" class="p-6 lg:p-8 w-full">
+		<PageHeader icon="material-symbols:chat-bubble-outline-rounded" {title} subtitle={description} />
+		<section class="book" aria-label={title} data-pagefind-ignore>
+			<Waline {config} {context} lazy={false} />
+		</section>
+	</Card>
+</MainGridLayout>
+<style>
+	.book { margin-top: var(--m3e-space-6); }
+</style>

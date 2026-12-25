@@ -12,6 +12,10 @@ const resolve = (links, unavailable) =>
 test("resolvePageKey handles root deployment", () => {
 	assert.equal(resolvePageKey(new URL("https://example.com/")), "home");
 	assert.equal(
+		resolvePageKey(new URL("https://example.com/guestbook/")),
+		"guestbook",
+	);
+	assert.equal(
 		resolvePageKey(new URL("https://example.com/friends/")),
 		"friends",
 	);
