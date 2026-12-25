@@ -822,26 +822,18 @@ const walineStylus = `
 	.shirone-waline-wrapper .wl-info > .wl-btn
 		flex: 1 1 auto
 
-// A narrow leading light travels along the lower edge, with a slower wash behind the text.
+// Keep the continuous animation on the lower edge, outside the writing area.
 @keyframes waline-rail-flow
 	from
 		background-position: -31% 50%
 	to
 		background-position: 130% 50%
 
-@keyframes waline-scan
-	0%, 18%
-		background-position: center, 200% 50%
-	76%, 100%
-		background-position: center, -100% 50%
-
 // One composer for the nickname-only form. Keep the full SDK layout for other configurations.
 .shirone-waline-wrapper[data-compact]
 	container-type: inline-size
 	--waline-avatar-radius: var(--shape-corner-full)
-	// Match the two independent tempos of the ETF portfolio flow.
 	--composer-rail-duration: 4.2s
-	--composer-scan-duration: 6s
 
 	.wl-panel
 		position: relative
@@ -849,16 +841,16 @@ const walineStylus = `
 		gap: 0
 		border: 1px solid var(--outline-variant)
 		border-radius: var(--shape-corner-l)
-		// The default border covers the gradient until focus, without resizing the panel.
-		background: linear-gradient(var(--surface-container-low), var(--surface-container-low)) padding-box, linear-gradient(115deg, var(--eitan-amber), var(--eitan-gold-light) 32%, var(--eitan-gold) 65%, var(--eitan-amber)) border-box
+		background: var(--surface-container-low) padding-box
 		transition: border-color var(--m3e-duration-short) var(--m3e-easing-standard)
 
 	.wl-panel:has(.wl-input:focus),
 	.wl-panel:has(.wl-editor:focus),
 	.wl-panel:has(.emoji-input:focus)
+		// Paint gold only while focused so it cannot bleed through antialiased corners.
 		border-color: transparent
+		background: linear-gradient(var(--surface-container-low), var(--surface-container-low)) padding-box, linear-gradient(115deg, var(--eitan-amber), var(--eitan-gold-light) 32%, var(--eitan-gold) 65%, var(--eitan-amber)) border-box
 		--composer-rail: waline-rail-flow
-		--composer-wash: waline-scan
 		--composer-light: 1
 
 	// The effects sit below the controls, including the resizer and reply buttons.
@@ -870,13 +862,11 @@ const walineStylus = `
 		opacity: var(--composer-light, 0)
 		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard)
 
-	.wl-panel::before
-		inset: 0
-		border-radius: inherit
-		background-image: radial-gradient(circle 17rem at var(--composer-x, 50%) var(--composer-y, 0%), unquote("color-mix(in srgb, var(--eitan-gold) 10%, transparent)"), transparent 72%), linear-gradient(100deg, transparent 28%, unquote("color-mix(in srgb, var(--eitan-gold-light) 7%, transparent)") 50%, transparent 72%)
-		background-size: 100% 100%, 200% 100%
-		background-repeat: no-repeat
-		background-position: center, 200% 50%
+	@media (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)
+		:root:not(.motion-reduced) & .wl-panel::before
+			inset: 0
+			border-radius: inherit
+			background: radial-gradient(circle 10rem at var(--composer-x, -20rem) var(--composer-y, -20rem), unquote("color-mix(in srgb, var(--eitan-gold) 3%, transparent)"), transparent 72%)
 
 	.wl-panel::after
 		inset-inline: var(--shape-corner-l)
@@ -886,9 +876,6 @@ const walineStylus = `
 		filter: drop-shadow(0 0 var(--m3e-space-1) var(--eitan-gold))
 
 	@media (prefers-reduced-motion: no-preference) and (forced-colors: none)
-		:root:not(.motion-reduced) & .wl-panel::before
-			animation: var(--composer-wash, none) var(--composer-scan-duration) var(--m3e-easing-standard) -0.85s infinite
-
 		:root:not(.motion-reduced) & .wl-panel::after
 			animation: var(--composer-rail, none) var(--composer-rail-duration) linear -0.45s infinite
 
