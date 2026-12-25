@@ -28,13 +28,27 @@ const markers = [0.28125, 0.5, 0.75].map((u) => project(u, 0.5));
 			<stop stop-color="var(--primary)" stop-opacity=".68" />
 			<stop offset="1" stop-color="var(--primary)" stop-opacity=".12" />
 		</linearGradient>
+		<linearGradient id="eitan-feather">
+			<stop stop-color="white" stop-opacity="0" />
+			<stop offset=".2" stop-color="white" stop-opacity=".12" />
+			<stop offset=".4" stop-color="white" stop-opacity=".75" />
+			<stop offset=".5" stop-color="white" />
+			<stop offset=".6" stop-color="white" stop-opacity=".75" />
+			<stop offset=".8" stop-color="white" stop-opacity=".12" />
+			<stop offset="1" stop-color="white" stop-opacity="0" />
+		</linearGradient>
+		<mask id="eitan-glint" maskUnits="userSpaceOnUse" x="0" y="-25" width="500" height="270">
+			<rect class="trace" x="-120" y="-25" width="120" height="270" fill="url(#eitan-feather)" />
+		</mask>
 	</defs>
 	<g stroke="url(#eitan-mesh)" stroke-width=".8" stroke-linejoin="round">
 		<path d={rows.join("")} />
 		<path d={columns.join("")} opacity=".45" />
 	</g>
-	<path d={trace} stroke="var(--eitan-gold)" stroke-width="1.35" stroke-linejoin="round" />
-	<path d={trace} pathLength="100" class="trace" stroke="var(--eitan-gold-light)" stroke-width="2" stroke-linecap="round" />
+	<g stroke="var(--eitan-gold)" stroke-width="1.35" stroke-linejoin="round">
+		<path id="eitan-ridge" d={trace} />
+		<use href="#eitan-ridge" mask="url(#eitan-glint)" stroke="var(--eitan-gold-light)" />
+	</g>
 	{markers.map(({x,y}) => <g transform={`translate(${x} ${y})`}>
 		<circle r="9" fill="var(--eitan-gold)" opacity=".13" />
 		<circle r="3.2" stroke="var(--surface)" fill="var(--eitan-gold-light)" />
@@ -51,15 +65,14 @@ const markers = [0.28125, 0.5, 0.75].map((u) => project(u, 0.5));
 	mask-image: linear-gradient(90deg, transparent, black 26%, black 82%, transparent);
 	pointer-events: none;
 }
-.trace { stroke-dasharray: 5 100; stroke-dashoffset: 5; }
 @media (prefers-reduced-motion: no-preference) {
 	:global(html:not(.motion-reduced)) .trace {
 		animation: follow-curve var(--m3e-duration-ambient-short) linear infinite;
 	}
 }
 @keyframes follow-curve {
-	0%, 18% { stroke-dashoffset: 5; }
-	88%, 100% { stroke-dashoffset: -100; }
+	0%, 8% { transform: translateX(0); }
+	96%, 100% { transform: translateX(620px); }
 }
 @container intro (max-width: 44rem) {
 	.contour-surface { width: 58%; right: -9%; opacity: .65; }
