@@ -154,7 +154,7 @@ test.describe("article last updated notice", () => {
 		await expect(page.locator("[data-last-updated-days]")).toHaveText("101");
 	});
 
-	test("sits between the article card and navigation without narrow overflow", async ({
+	test("follows the article and precedes any fallback navigation without narrow overflow", async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
@@ -169,20 +169,25 @@ test.describe("article last updated notice", () => {
 			const article = document.querySelector("#content-wrapper");
 			const navigation = document.querySelector(".post-nav");
 			return {
+				singleNavigation:
+					Boolean(navigation) !==
+					Boolean(document.querySelector("[data-article-discovery]")),
 				afterArticle: Boolean(
 					article &&
 						article.compareDocumentPosition(element) &
 							Node.DOCUMENT_POSITION_FOLLOWING,
 				),
-				beforeNavigation: Boolean(
-					navigation &&
+				beforeNavigation:
+					!navigation ||
+					Boolean(
 						element.compareDocumentPosition(navigation) &
 							Node.DOCUMENT_POSITION_FOLLOWING,
-				),
+					),
 				overflows: element.scrollWidth > element.clientWidth,
 			};
 		});
 		expect(layout).toEqual({
+			singleNavigation: true,
 			afterArticle: true,
 			beforeNavigation: true,
 			overflows: false,

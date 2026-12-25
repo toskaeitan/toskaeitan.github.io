@@ -45,7 +45,11 @@ export const tr: Translation = {
 	[Key.guestbook]: "Ziyaretçi defteri",
 	[Key.guestbookIntro]: "Bir takma adla mesaj yazın veya yanıtlayın.",
 	[Key.guestbookLocal]: "Yerel önizleme · Mesajlar yalnızca bu Mac’te saklanır",
-	[Key.guestbookHint]: "Markdown desteklenir. Mesajlar herkese açıktır. Kişisel bilgi paylaşmayın.",
+	[Key.guestbookHint]:
+		"Mesajlar ve yanıtlar herkese açıktır. Bağlantılar inceleme gerektirebilir.",
+	[Key.commentFormat]: "Markdown · LaTeX",
+	[Key.commentPrompt]: "Düşüncelerini paylaş…",
+	[Key.guestbookPrompt]: "Bana bir mesaj bırak…",
 	[Key.guestbookOwner]: "Blog sahibi",
 	[Key.friendFeed]: "Yeni yazılar",
 	[Key.feedEmpty]: "Henüz yazı yok",

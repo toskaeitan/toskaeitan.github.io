@@ -256,6 +256,34 @@ class ShironeWaline extends HTMLElement {
 		}
 	}
 
+	// Vue may recreate the composer for replies, edits and form resets.
+	private enhanceComposer(container: HTMLElement): void {
+		for (const field of container.querySelectorAll<HTMLTextAreaElement>(
+			"textarea.wl-editor",
+		)) {
+			if (!field.hasAttribute("aria-label"))
+				field.setAttribute(
+					"aria-label",
+					this.dataset.walineEditorLabel || field.placeholder,
+				);
+		}
+		if (!this.hasAttribute("data-compact")) return;
+		for (const [selector, template, child] of [
+			[".wl-header-item label", "person", ".waline-icon"],
+			[".wl-info .wl-btn.primary", "send", ".waline-icon"],
+			[".wl-comment > .wl-panel", "note", ".waline-note"],
+		]) {
+			const source = this.querySelector<HTMLTemplateElement>(
+				`template[data-waline-${template}]`,
+			);
+			if (!source) continue;
+			for (const node of container.querySelectorAll(selector)) {
+				if (!node.querySelector(`:scope > ${child}`))
+					node.append(source.content.cloneNode(true));
+			}
+		}
+	}
+
 	private setupControls(container: HTMLElement): void {
 		const enhance = () => {
 			for (const actions of container.querySelectorAll<HTMLElement>(
@@ -420,6 +448,7 @@ class ShironeWaline extends HTMLElement {
 					String(item?.classList.contains("active") ?? false),
 				);
 			}
+			this.enhanceComposer(container);
 			this.attachInputs(container);
 		};
 		enhance();

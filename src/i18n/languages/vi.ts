@@ -45,7 +45,11 @@ export const vi: Translation = {
 	[Key.guestbook]: "Sổ lưu bút",
 	[Key.guestbookIntro]: "Chỉ cần biệt danh để gửi hoặc trả lời tin nhắn.",
 	[Key.guestbookLocal]: "Xem trước · Chỉ lưu trên máy Mac này",
-	[Key.guestbookHint]: "Hỗ trợ Markdown. Tin nhắn và phản hồi đều công khai. Không ghi thông tin riêng tư.",
+	[Key.guestbookHint]:
+		"Tin nhắn và phản hồi được hiển thị công khai. Liên kết có thể cần xét duyệt.",
+	[Key.commentFormat]: "Markdown · LaTeX",
+	[Key.commentPrompt]: "Chia sẻ suy nghĩ của bạn…",
+	[Key.guestbookPrompt]: "Để lại lời nhắn…",
 	[Key.guestbookOwner]: "Chủ blog",
 	[Key.friendFeed]: "Bài viết mới",
 	[Key.feedEmpty]: "Chưa có bài viết",

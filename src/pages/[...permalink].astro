@@ -318,7 +318,7 @@ const jsonLd = {
 
 			{/* 系列块（cardPosition: bottom）紧贴正文之后：与 top 变体对称（元信息之后 / 正文之后），
 			    并排在版权、分享与 Continue reading 这些收尾区块之前——系列导航是「继续读」，
-			    应先于署名/分发/相关推荐（页面实际顺序：系列 → 版权 → 分享 → 延伸阅读 → 评论 → 更新提示 → 全局 post-nav） */}
+			    应先于署名/分发/相关推荐（页面实际顺序：系列 → 版权 → 分享 → 延伸阅读 → 评论 → 更新提示，未生成推荐时回退到相邻文章） */}
 			{seriesCardVisible && !seriesCardAtTop && series && (
 				<SeriesCard context={series} class="mb-6 onload-animation" />
 			)}
@@ -373,39 +373,41 @@ const jsonLd = {
         />
     )}
 
-    <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full">
-        {entry.data.nextSlug ? (
-            <Card
-                href={entry.data.nextUrl || getPostUrlBySlug(entry.data.nextSlug)}
-                color="var(--card-bg)"
-                radius="l"
-                class="post-nav post-nav--prev w-full font-bold h-[3.75rem] max-w-full px-4 !flex items-center !justify-start gap-4"
-            >
-                <Icon icon="material-symbols:chevron-left-rounded" class="post-nav__arrow text-[2rem] text-[var(--primary)]" />
-                <div class="post-nav__title overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)]">
-                    {entry.data.nextTitle}
-                </div>
-            </Card>
-        ) : (
-            <div class="w-full"></div>
-        )}
+    {discovery.related.length === 0 && discovery.random.length === 0 && (entry.data.nextSlug || entry.data.prevSlug) && (
+        <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full">
+            {entry.data.nextSlug ? (
+                <Card
+                    href={entry.data.nextUrl || getPostUrlBySlug(entry.data.nextSlug)}
+                    color="var(--card-bg)"
+                    radius="l"
+                    class="post-nav post-nav--prev w-full font-bold h-[3.75rem] max-w-full px-4 !flex items-center !justify-start gap-4"
+                >
+                    <Icon icon="material-symbols:chevron-left-rounded" class="post-nav__arrow text-[2rem] text-[var(--primary)]" />
+                    <div class="post-nav__title overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)]">
+                        {entry.data.nextTitle}
+                    </div>
+                </Card>
+            ) : (
+                <div class="w-full"></div>
+            )}
 
-        {entry.data.prevSlug ? (
-            <Card
-                href={entry.data.prevUrl || getPostUrlBySlug(entry.data.prevSlug)}
-                color="var(--card-bg)"
-                radius="l"
-                class="post-nav post-nav--next w-full font-bold h-[3.75rem] max-w-full px-4 !flex items-center !justify-end gap-4"
-            >
-                <div class="post-nav__title overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)]">
-                    {entry.data.prevTitle}
-                </div>
-                <Icon icon="material-symbols:chevron-right-rounded" class="post-nav__arrow text-[2rem] text-[var(--primary)]" />
-            </Card>
-        ) : (
-            <div class="w-full"></div>
-        )}
-    </div>
+            {entry.data.prevSlug ? (
+                <Card
+                    href={entry.data.prevUrl || getPostUrlBySlug(entry.data.prevSlug)}
+                    color="var(--card-bg)"
+                    radius="l"
+                    class="post-nav post-nav--next w-full font-bold h-[3.75rem] max-w-full px-4 !flex items-center !justify-end gap-4"
+                >
+                    <div class="post-nav__title overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)]">
+                        {entry.data.prevTitle}
+                    </div>
+                    <Icon icon="material-symbols:chevron-right-rounded" class="post-nav__arrow text-[2rem] text-[var(--primary)]" />
+                </Card>
+            ) : (
+                <div class="w-full"></div>
+            )}
+        </div>
+    )}
 
 </MainGridLayout>
 

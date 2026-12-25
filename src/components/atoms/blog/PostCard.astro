@@ -17,7 +17,7 @@ interface Props {
 	href: string;
 	title: string;
 	description?: string;
-	/** 封面图地址（省略则无封面，右侧显示进入箭头按钮） */
+	/** 封面图地址（省略时正文占满宽度） */
 	image?: string;
 	imageSrcset?: string;
 	imageAvifSrcset?: string;
@@ -104,8 +104,8 @@ const titleLabel =
 					<Icon icon="material-symbols:lock-rounded" />
 				</span>
 			)}
-			{title}
-			<Icon class="m3-blog-postcard__arrow" icon="material-symbols:chevron-right-rounded" />
+			<span class="m3-blog-postcard__title-text">{title}</span>
+			<Icon class="m3-blog-postcard__arrow" aria-hidden="true" icon="material-symbols:chevron-right-rounded" />
 		</a>
 		{published && (
 			<PostMeta
@@ -128,7 +128,7 @@ const titleLabel =
 			</div>
 		)}
 	</div>
-	{hasCover ? (
+	{hasCover && (
 		<a class="m3-blog-postcard__cover" href={href} aria-label={title}>
 			<span class="m3-blog-postcard__cover-loading" aria-hidden="true"></span>
 			<picture>
@@ -146,14 +146,6 @@ const titleLabel =
 					onerror="this.parentElement?.previousElementSibling?.classList.add('m3-blog-postcard__cover-loading--done')"
 				/>
 			</picture>
-			<span class="m3-blog-postcard__cover-mask" aria-hidden="true"></span>
-			<span class="m3-blog-postcard__cover-arrow" aria-hidden="true">
-				<Icon icon="material-symbols:chevron-right-rounded" />
-			</span>
-		</a>
-	) : (
-		<a class="m3-blog-postcard__enter" href={href} aria-label={title}>
-			<Icon icon="material-symbols:chevron-right-rounded" />
 		</a>
 	)}
 </article>
@@ -196,10 +188,15 @@ const titleLabel =
 		.m3-blog-postcard:hover &
 			color: var(--primary)
 
+	&__title-text
+		min-width: 0
+		overflow-wrap: anywhere
+		text-wrap: balance
+
 	&__arrow
 		flex-shrink: 0
-		width: 1.5rem
-		height: 1.5rem
+		width: var(--m3e-space-5)
+		height: var(--m3e-space-5)
 		color: var(--primary)
 		transition: transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
 		.m3-blog-postcard:hover &
@@ -314,75 +311,12 @@ const titleLabel =
 			border-radius: var(--shape-corner-s)
 			overflow: hidden
 
-	/* 封面触摸箭头：卡片 hover 时深色遮罩 + 白色大箭头（与原版封面一致） */
-	&__cover-mask
-		position: absolute
-		inset: 0
-		/* 触摸箭头（原版）：默认隐藏，hover/触摸时深色遮罩 + 白色大箭头 */
-		background: transparent
-		transition: background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
-		/* 移动端不显示（触摸触发的瞬时 hover 也不出现，对齐原版） */
-		@media (max-width: bp-md - 1px)
-			display: none
-		.m3-blog-postcard:hover &
-			background: unquote("color-mix(in srgb, #000 30%, transparent)")
-
-	&__cover-arrow
-		position: absolute
-		inset: 0
-		display: flex
-		align-items: center
-		justify-content: center
-		opacity: 0
-		transform: scale(0.5)
-		@media (max-width: bp-md - 1px)
-			display: none
-		transition:
-			opacity var(--m3e-duration-medium) var(--m3e-easing-standard),
-			transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
-		> :global(svg)
-			width: 3rem
-			height: 3rem
-			color: #fff
-		.m3-blog-postcard:hover &
-			opacity: 1
-			transform: scale(1)
-
-	&__enter
-		position: absolute
-		top: 0.75rem
-		right: 0.75rem
-		bottom: 0.75rem
-		display: flex
-		align-items: center
-		justify-content: center
-		width: 3.25rem
-		border-radius: var(--shape-corner-m)
-		background: var(--enter-btn-bg)
-		color: var(--primary)
-		text-decoration: none
-		transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
-		&:focus-visible
-			outline: 2px solid var(--primary)
-			outline-offset: 2px
-		> :global(svg)
-			width: 2.25rem
-			height: 2.25rem
-		.m3-blog-postcard:hover &
-			background: var(--enter-btn-bg-hover)
-			color: var(--primary)
-		@media (max-width: bp-md - 1px)
-			display: none
-
 	/* 桌面端（≥md）正文变纵向：给右侧让位（断点用 stylus 编译期常量 bp-md，
 	   不能写 @media (--m3e-bp-md)：CSS 变量无法作 media 条件，该写法整块失效） */
 	@media (min-width: bp-md)
 		flex-direction: column
 		&--cover &__body
 			padding-right: calc(28% + 1.5rem)
-		/* 无封面时给右侧进入按钮（3.25rem + 0.75rem 边距）预留空间，描述提前换行 */
-		&:not(.m3-blog-postcard--cover) &__body
-			padding-right: 4.75rem
 
 	/* === 移动端：封面置顶布局优化（桌面端保持不动） === */
 	@media (max-width: bp-md - 1px)
@@ -405,11 +339,6 @@ const titleLabel =
 		&__body
 			padding: 1rem
 
-		/* 原始设计：标题尾部箭头 2rem */
-		&__arrow
-			width: 2rem
-			height: 2rem
-
 /* ============================================================
    容器模式联动（PostPage 的命名容器 + #post-list 类钩子）
    同一卡片按所在容器切换 token 形态，而非两套皮肤：
@@ -421,7 +350,6 @@ const titleLabel =
 .m3-blog-postcard
 	/* —— 网格（瀑布流）模式：仅在容器确实能形成至少两列时生效 ——
 	   封面内缩（与正文左右边缘对齐 --m3e-space-4，圆角 m、2:1）；
-	   无封面卡片沿用 list 的右上 enter 箭头区块（正文右缘自动让位）；
 	   卡片高度天然混合（有/无封面），由 PostPage 的 JS 最短列打包消除空洞 */
 	grid-card-layout(shell-selector)
 		:global({shell-selector} .m3e-post-list--grid) &
@@ -440,14 +368,6 @@ const titleLabel =
 		/* 显式加入卡片根类，提高优先级并覆写 list 的封面让位内边距。 */
 		:global({shell-selector} .m3e-post-list--grid .m3-blog-postcard) &__body
 			padding: var(--m3e-space-5)
-
-		/* 无封面卡继续为右上 enter 区块让位。 */
-		:global({shell-selector} .m3e-post-list--grid .m3-blog-postcard:not(.m3-blog-postcard--cover)) &__body
-			padding-right: 4.75rem
-
-		/* 右侧 enter 大箭头区块已在，隐藏冗余的标题内联箭头。 */
-		:global({shell-selector} .m3e-post-list--grid) &__arrow
-			display: none
 
 		/* grid 密度缩放：元信息徽标 32 → 24px、图标 20 → 16px。 */
 		:global({shell-selector} .m3e-post-list--grid) & :global(.m3-meta-icon)

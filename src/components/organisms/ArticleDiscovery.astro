@@ -31,12 +31,9 @@ const hasRandom = random.length > 0;
 		<div class={`article-discovery__lanes${hasRelated && hasRandom ? "" : " article-discovery__lanes--single"}`}>
 			{hasRelated && (
 				<section class="article-discovery__lane article-discovery__lane--related" data-discovery-related>
-					<div class="article-discovery__lane-heading">
-						<div class="article-discovery__lane-title">
-							<Icon icon="material-symbols:hub-outline-rounded" />
-							<h3>{i18n(I18nKey.relatedReading)}</h3>
-						</div>
-						<p>{i18n(I18nKey.relatedReadingSubtitle)}</p>
+					<div class="article-discovery__lane-title">
+						<Icon icon="material-symbols:hub-outline-rounded" />
+						<h3>{i18n(I18nKey.relatedReading)}</h3>
 					</div>
 					<ul class="article-discovery__list">
 						{related.map((article) => (
@@ -54,12 +51,9 @@ const hasRandom = random.length > 0;
 
 			{hasRandom && (
 				<section class="article-discovery__lane article-discovery__lane--random" data-discovery-random>
-					<div class="article-discovery__lane-heading">
-						<div class="article-discovery__lane-title">
-							<Icon icon="material-symbols:explore-outline-rounded" />
-							<h3>{i18n(I18nKey.randomReading)}</h3>
-						</div>
-						<p>{i18n(I18nKey.randomReadingSubtitle)}</p>
+					<div class="article-discovery__lane-title">
+						<Icon icon="material-symbols:explore-outline-rounded" />
+						<h3>{i18n(I18nKey.randomReading)}</h3>
 					</div>
 					<ul class="article-discovery__list">
 						{random.map((article) => (
@@ -103,7 +97,7 @@ const hasRandom = random.length > 0;
 
 		h2
 			margin: 0
-			font: var(--m3e-type-headline-medium)
+			font: var(--m3e-type-title-large)
 			font-weight: 700
 			color: inherit
 
@@ -119,19 +113,8 @@ const hasRandom = random.length > 0;
 		flex-direction: column
 		gap: var(--m3e-space-2)
 
-	&__lane-heading
-		display: flex
-		min-width: 0
-		flex-direction: column
-		gap: var(--m3e-space-2)
-		padding-inline: var(--m3e-space-3)
-
-		p
-			margin: 0
-			font: var(--m3e-type-body-small)
-			color: var(--on-surface-variant)
-
 	&__lane-title
+		padding-inline: var(--m3e-space-3)
 		display: flex
 		align-items: center
 		gap: var(--m3e-space-2)

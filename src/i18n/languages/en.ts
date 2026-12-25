@@ -43,9 +43,14 @@ export const en: Translation = {
 
 	[Key.friendList]: "Friends",
 	[Key.guestbook]: "Guestbook",
-	[Key.guestbookIntro]: "Leave a note or reply to someone with just a nickname.",
+	[Key.guestbookIntro]:
+		"Leave a note or reply to someone with just a nickname.",
 	[Key.guestbookLocal]: "Local preview · Messages stay on this Mac",
-	[Key.guestbookHint]: "Markdown supported. Messages and replies are public. Keep personal details private.",
+	[Key.guestbookHint]:
+		"Comments and replies are public. Links may require review.",
+	[Key.commentFormat]: "Markdown · LaTeX",
+	[Key.commentPrompt]: "Share your thoughts…",
+	[Key.guestbookPrompt]: "Leave me a message…",
 	[Key.guestbookOwner]: "Blog owner",
 	[Key.friendFeed]: "Latest posts",
 	[Key.feedEmpty]: "No posts yet",

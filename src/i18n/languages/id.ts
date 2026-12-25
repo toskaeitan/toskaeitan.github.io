@@ -45,7 +45,11 @@ export const id: Translation = {
 	[Key.guestbook]: "Buku tamu",
 	[Key.guestbookIntro]: "Tulis atau balas pesan dengan nama panggilan.",
 	[Key.guestbookLocal]: "Pratinjau lokal · Pesan hanya disimpan di Mac ini",
-	[Key.guestbookHint]: "Mendukung Markdown. Pesan dan balasan bersifat publik. Hindari data pribadi.",
+	[Key.guestbookHint]:
+		"Pesan dan balasan bersifat publik. Tautan mungkin perlu ditinjau.",
+	[Key.commentFormat]: "Markdown · LaTeX",
+	[Key.commentPrompt]: "Bagikan pendapatmu…",
+	[Key.guestbookPrompt]: "Tinggalkan pesan untuk saya…",
 	[Key.guestbookOwner]: "Pemilik blog",
 	[Key.friendFeed]: "Tulisan baru",
 	[Key.feedEmpty]: "Belum ada tulisan",

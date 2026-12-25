@@ -43,7 +43,11 @@ export const th: Translation = {
 	[Key.guestbook]: "สมุดเยี่ยม",
 	[Key.guestbookIntro]: "ฝากข้อความหรือตอบกลับได้ด้วยชื่อเล่น",
 	[Key.guestbookLocal]: "ตัวอย่างในเครื่อง · บันทึกเฉพาะใน Mac นี้",
-	[Key.guestbookHint]: "รองรับ Markdown ข้อความและคำตอบเป็นสาธารณะ อย่าใส่ข้อมูลส่วนตัว",
+	[Key.guestbookHint]:
+		"ข้อความและคำตอบจะแสดงต่อสาธารณะ ข้อความที่มีลิงก์อาจต้องผ่านการตรวจสอบ",
+	[Key.commentFormat]: "Markdown · LaTeX",
+	[Key.commentPrompt]: "แสดงความคิดเห็น…",
+	[Key.guestbookPrompt]: "ฝากข้อความถึงฉัน…",
 	[Key.guestbookOwner]: "เจ้าของบล็อก",
 	[Key.friendFeed]: "โพสต์ใหม่",
 	[Key.feedEmpty]: "ยังไม่มีโพสต์",

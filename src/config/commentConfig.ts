@@ -117,7 +117,7 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		/** TeX：true 使用 KaTeX 预览，false 不解析 TeX；只接受 true / false */
 		texRenderer: true,
 		/** 是否隐藏页脚版权信息 */
-		noCopyright: false,
+		noCopyright: true,
 		/** 是否隐藏 RSS 订阅链接 */
 		noRss: true,
 		/** reCAPTCHA v3 密钥 */

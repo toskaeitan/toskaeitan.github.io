@@ -22,6 +22,9 @@ test("从更多进入留言板，允许昵称留言，仅认证管理员显示�
 		route.fulfill({ contentType: "text/css", body: "" }),
 	);
 	await page.goto("/", { waitUntil: "domcontentloaded" });
+	const firstPost = page.locator(".m3-blog-postcard").first();
+	await expect(firstPost.locator(".m3-blog-postcard__arrow")).toHaveCount(1);
+	await expect(firstPost.locator(".m3-blog-postcard__enter")).toHaveCount(0);
 	await page
 		.locator("button.top-app-bar__nav-link")
 		.filter({ hasText: "更多" })
@@ -77,4 +80,11 @@ test("随笔按需打开评论，文章和随笔各有独立讨论路径，支�
 	await expect(widget.locator("mfrac")).toHaveCount(1);
 	await page.goto("/posts/finite-difference-options/");
 	expect(await path()).toBe("/posts/finite-difference-options/");
+	await expect(page.locator("[data-article-discovery]")).toHaveCount(1);
+	await expect(page.locator(".post-nav")).toHaveCount(0);
+	await widget.scrollIntoViewIfNeeded();
+	await expect(widget.locator(".wl-editor")).toBeVisible();
+	await expect(widget.locator(".waline-note")).toHaveCount(1);
+	await expect(widget.locator(".wl-meta-head")).toBeHidden();
+	await expect(widget.locator(".wl-empty")).toBeHidden();
 });
