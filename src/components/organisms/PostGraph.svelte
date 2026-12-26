@@ -9,9 +9,10 @@ import { bindGraphGestures, maxZoom, minZoom } from "./post-graph-gestures";
 import {
 	edgePath,
 	type PlotNode,
-	placeLabels,
+	planGraph,
 	positionGraph,
 	simulateGraph,
+	type TextBounds,
 } from "./post-graph-layout";
 
 let {
@@ -43,6 +44,7 @@ let highlightedGroup = $state("");
 // Plan labels only on settled positions. While dragging, their offsets stay
 // attached to the nodes without a layout search on every animation frame.
 let settled = $state.raw<Map<string, PlotNode>>();
+let metrics = $state.raw<Map<string, TextBounds>>();
 
 const groups = $derived.by(() => {
 	const byGroup = new Map<string, GraphNode[]>();
@@ -111,21 +113,28 @@ const framing = $derived.by(() => {
 	);
 	return { x: (left + right) / 2, y: (top + bottom) / 2, k };
 });
-const labels = $derived.by(() => {
-	const w = plotWidth / framing.k - 28;
-	const h = plotHeight / framing.k - 28;
-	return placeLabels(
-		settled ?? seed,
-		connections,
-		{
-			x: framing.x - w / 2,
-			y: framing.y - h / 2,
-			w,
-			h,
-		},
-		labelScale,
-	);
+const labelField = $derived.by(() => {
+	const w = plotWidth / framing.k - 20;
+	const h = plotHeight / framing.k - 20;
+	return { x: framing.x - w / 2, y: framing.y - h / 2, w, h };
 });
+// Keep labels out of the way even during the simulation. A hovered
+// node without a safe slot still exposes its full name in the toolbar.
+const restingPlan = $derived(
+	planGraph(settled ?? seed, connections, labelField, labelScale, metrics),
+);
+const plan = $derived(
+	!settled || positions === settled
+		? restingPlan
+		: planGraph(
+				positions,
+				connections,
+				labelField,
+				labelScale,
+				metrics,
+				restingPlan,
+			),
+);
 const clusters = $derived(
 	visible.map(([name]) => {
 		const items = [...positions.values()].filter((n) => n.group === name);
@@ -145,7 +154,7 @@ const lines = $derived.by(() =>
 						...edge,
 						group: from.group,
 						ink: colors.get(from.group),
-						path: edgePath(from, to, edge.kind),
+						path: edgePath(from, to, edge.kind, plan.bends.get(edge)),
 					},
 				]
 			: [];
@@ -158,21 +167,6 @@ const related = $derived.by(() => {
 		if (edge.target === active) ids.add(edge.source);
 	}
 	return ids;
-});
-// Clip only the links. Titles have a clear field even where a reference
-// has to cross one, without covering the background with opaque rectangles.
-const edgeWindow = $derived.by(() => {
-	const extent = Math.max(plotWidth, plotHeight) / minZoom;
-	let path = `M${-extent} ${-extent}h${2 * extent}v${2 * extent}h${-2 * extent}Z`;
-	for (const [id, label] of labels) {
-		if (!label.visible || (active && !related.has(id))) continue;
-		const node = positions.get(id);
-		if (!node) continue;
-		const x = node.x + label.x - label.width / 2;
-		const y = node.y + label.y;
-		path += `M${x} ${y}h${label.width}v${label.height}h${-label.width}Z`;
-	}
-	return path;
 });
 const posts = $derived(
 	[...seed.values()].filter((node) => node.kind === "post").length,
@@ -194,6 +188,28 @@ async function toggleFullscreen() {
 		canExpand = false;
 	}
 }
+
+// SVG getBBox gives local text bounds including the actual serif font's
+// ascenders and line breaks. Re-measure after font swaps and filter changes.
+$effect(() => {
+	const svg = drawing;
+	if (!svg) return;
+	const members = seed;
+	function measure() {
+		if (!svg?.isConnected) return;
+		const next = new Map<string, TextBounds>();
+		for (const text of svg.querySelectorAll<SVGTextElement>(".node text")) {
+			const id = text.closest("[data-node]")?.getAttribute("data-node");
+			if (!id || !members.has(id)) continue;
+			const box = text.getBBox();
+			if (box.width && box.height) next.set(id, box);
+		}
+		metrics = next;
+	}
+	measure();
+	document.fonts.addEventListener("loadingdone", measure);
+	return () => document.fonts.removeEventListener("loadingdone", measure);
+});
 
 onMount(() => {
 	canExpand = document.fullscreenEnabled;
@@ -353,9 +369,6 @@ function keydown(event: KeyboardEvent) {
 				<div class="viewport" onkeydown={keydown} role="region" aria-label={i18n(I18nKey.graphView)} tabindex="0">
 					<svg class="drawing" bind:this={drawing} width="100%" height="100%" viewBox={`0 0 ${plotWidth} ${plotHeight}`} role="group" aria-label={i18n(I18nKey.graphTitle)}>
 						<defs>
-							<clipPath id="graph-clear-labels">
-								<path clip-rule="evenodd" d={edgeWindow} />
-							</clipPath>
 							{#each groups as [name], index (name)}
 								<radialGradient id={`graph-haze-${index}`} style:--ink={colors.get(name)}>
 									<stop stop-color="var(--ink)" stop-opacity=".09" />
@@ -373,7 +386,7 @@ function keydown(event: KeyboardEvent) {
 										fill={`url(#graph-haze-${groupIndex.get(cluster.name)})`} />
 								{/if}
 							{/each}
-							<g clip-path="url(#graph-clear-labels)">
+							<g class="links">
 								{#each lines as edge}
 									{@const linked = active === edge.source || active === edge.target}
 									{@const faded = active ? !linked : highlightedGroup && highlightedGroup !== edge.group}
@@ -388,7 +401,8 @@ function keydown(event: KeyboardEvent) {
 								{/each}
 							</g>
 							{#each positions.values() as node (node.id)}
-								{@const label = labels.get(node.id)}
+								{@const label = plan.labels.get(node.id)}
+								{@const bounds = metrics?.get(node.id)}
 								{@const current = active === node.id}
 								{@const hub = node.kind === "series"}
 								{@const muted = active ? !related.has(node.id) : highlightedGroup && highlightedGroup !== node.group}
@@ -406,14 +420,12 @@ function keydown(event: KeyboardEvent) {
 										{:else}
 											<circle class="dot" r={node.radius * .8} />
 										{/if}
-										{#if !label || label.visible || current}
-											<text text-anchor="middle" aria-hidden="true"
-												transform={`translate(${label?.x ?? 0} ${label?.y ?? node.ringRadius+6}) scale(${labelScale})`}>
-												{#each node.lines as line, index}
-													<tspan x="0" y={14 + index * 19}>{line}</tspan>
-												{/each}
-											</text>
-										{/if}
+										<text text-anchor="middle" aria-hidden="true" visibility={label?.visible ? "visible" : "hidden"}
+											transform={`translate(${label?.x ?? 0} ${label?.y ?? 0}) scale(${labelScale}) translate(${bounds ? -bounds.x-bounds.width/2 : 0} ${bounds ? -bounds.y : 0})`}>
+											{#each node.lines as line, index}
+												<tspan x="0" y={14 + index * 19}>{line}</tspan>
+											{/each}
+										</text>
 									</g>
 								</a>
 							{/each}
@@ -577,11 +589,10 @@ button, summary { cursor: pointer; }
 .hub .ring { stroke-width: 1.2; stroke: var(--ink); }
 .node text {
 	fill: color-mix(in oklab, var(--on-surface) 88%, var(--field));
-	stroke: var(--field); stroke-width: 5; stroke-linejoin: round; paint-order: stroke;
 	font: var(--m3e-type-body-medium); font-size: 14px;
 }
-.hub text, .node.current text { fill: var(--ink); font-weight: 700; }
-.node.hub text { font-size: 16px; }
+.hub text, .node.current text { fill: var(--ink); }
+.node.hub text { font-size: 16px; font-weight: 700; }
 .node.muted { opacity: .22; }
 .node.adjacent .ring { stroke: var(--ink); stroke-width: 1.5; }
 .node.current .ring, .node:focus-visible .ring {
@@ -596,8 +607,8 @@ button, summary { cursor: pointer; }
 	background: var(--surface-container-low);
 }
 .gesture-hint { min-width: 0; margin: 0; gap: .55rem; }
-.focus-detail { max-width: 100%; white-space: nowrap; }
-.focus-detail strong { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.focus-detail { max-width: 100%; }
+.focus-detail strong { color: var(--ink); overflow-wrap: anywhere; }
 .focus-detail span { flex: none; }
 .gesture-hint :global(svg) { flex: none; width: 1.15rem; height: 1.15rem; }
 .zoom { flex: none; gap: .1rem; }

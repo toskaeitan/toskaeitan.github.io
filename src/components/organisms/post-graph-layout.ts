@@ -206,14 +206,24 @@ export function simulateGraph(
 }
 
 // Share the same quadratic curve between the renderer and the label planner.
-function curve(from: PlotNode, to: PlotNode, kind: GraphEdge["kind"]) {
+function curve(
+	from: PlotNode,
+	to: PlotNode,
+	kind: GraphEdge["kind"],
+	offset?: number,
+) {
 	const dx = to.x - from.x;
 	const dy = to.y - from.y;
 	const length = Math.hypot(dx, dy);
 	const start = from.ringRadius + 1;
 	const end = to.ringRadius + (kind === "reference" ? 3 : 1);
 	if (length <= start + end) return null;
-	const bend = kind === "reference" ? Math.min(35, length * 0.15) : 0;
+	const bend =
+		offset === undefined
+			? kind === "reference"
+				? Math.min(35, length * 0.15)
+				: 0
+			: Math.min(260, length) * offset;
 	const cx = (from.x + to.x) / 2 - (dy / length) * bend;
 	const cy = (from.y + to.y) / 2 + (dx / length) * bend;
 	const clip = (node: PlotNode, radius: number) => {
@@ -231,8 +241,9 @@ export function edgePath(
 	from: PlotNode,
 	to: PlotNode,
 	kind: GraphEdge["kind"],
+	offset?: number,
 ): string {
-	const c = curve(from, to, kind);
+	const c = curve(from, to, kind, offset);
 	return c ? `M ${c.start} Q ${c.cx} ${c.cy} ${c.end}` : "";
 }
 
@@ -251,15 +262,122 @@ export interface GraphLabel {
 	visible: boolean;
 }
 
-// Reserve space for the series and hubs first. Prefer horizontal whitespace
-// above or below each point. Side placements keep spokes clear of the text.
-// All coordinates are in the graph's own viewBox, independent of pan.
-export function placeLabels(
+// Return false only when the whole Bézier lies outside the padded label.
+// Each half stays in the convex hull of its control points. Subdivide any
+// ambiguous hull instead of sampling the curve and missing short crossings.
+function intersects(
+	box: Rect,
+	x0: number,
+	y0: number,
+	cx: number,
+	cy: number,
+	x1: number,
+	y1: number,
+	depth = 0,
+): boolean {
+	const right = box.x + box.w;
+	const bottom = box.y + box.h;
+	if (
+		Math.max(x0, cx, x1) < box.x ||
+		Math.min(x0, cx, x1) > right ||
+		Math.max(y0, cy, y1) < box.y ||
+		Math.min(y0, cy, y1) > bottom
+	)
+		return false;
+	const x = (x0 + 2 * cx + x1) / 4;
+	const y = (y0 + 2 * cy + y1) / 4;
+	// Treat a grazing curve as a collision even at the subdivision limit.
+	if (depth >= 12 || (x >= box.x && x <= right && y >= box.y && y <= bottom))
+		return true;
+	return (
+		intersects(box, x0, y0, (x0 + cx) / 2, (y0 + cy) / 2, x, y, depth + 1) ||
+		intersects(box, x, y, (cx + x1) / 2, (cy + y1) / 2, x1, y1, depth + 1)
+	);
+}
+
+export type TextBounds = Pick<DOMRect, "x" | "y" | "width" | "height">;
+
+// Try close, centred positions first, then slide along the four sides of
+// the point. Never move a caption so far that it looks like a different node's.
+function* labelOffsets(w: number, h: number, gap: number) {
+	for (const d of [gap, gap + 10]) {
+		for (const offset of [0, 0.24, -0.24, 0.46, -0.46]) {
+			yield [offset * w, d];
+			yield [offset * w, -d - h];
+			yield [d + w / 2, (offset - 0.5) * h];
+			yield [-d - w / 2, (offset - 0.5) * h];
+		}
+	}
+}
+
+interface GraphPlan {
+	labels: Map<string, GraphLabel>;
+	bends: Map<GraphEdge, number | undefined>;
+}
+
+// Offer a few smooth alternatives to a straight or shallow connection.
+// Opposite references keep opposite sides, so the two arrows stay distinct.
+function alternatives(
+	positions: Map<string, PlotNode>,
+	edges: GraphEdge[],
+	pinned?: GraphPlan,
+) {
+	const directions = new Set(
+		edges.map((e) => JSON.stringify([e.source, e.target])),
+	);
+	return edges.flatMap((edge) => {
+		const a = positions.get(edge.source);
+		const b = positions.get(edge.target);
+		if (!a || !b) return [];
+		const reciprocal = directions.has(
+			JSON.stringify([edge.target, edge.source]),
+		);
+		const offsets = pinned
+			? [pinned.bends.get(edge)]
+			: reciprocal
+				? [undefined, 0.05, 0.3, 0.48]
+				: [
+						undefined,
+						edge.kind === "membership" ? 0.15 : 0,
+						-0.15,
+						0.3,
+						-0.3,
+						0.48,
+						-0.48,
+					];
+		const options = offsets.flatMap((offset) => {
+			const c = curve(a, b, edge.kind, offset);
+			if (!c) return [];
+			return [
+				{
+					offset,
+					hits: (box: Rect) =>
+						intersects(
+							box,
+							c.start[0],
+							c.start[1],
+							c.cx,
+							c.cy,
+							c.end[0],
+							c.end[1],
+						),
+				},
+			];
+		});
+		return options.length ? [{ edge, options }] : [];
+	});
+}
+
+export function planGraph(
 	positions: Map<string, PlotNode>,
 	edges: GraphEdge[],
 	field: Rect,
 	scale: number,
-) {
+	metrics?: ReadonlyMap<string, TextBounds>,
+	// During a drag, recheck only the previous placements, without moving
+	// titles between several sides of their node on every frame.
+	pinned?: GraphPlan,
+): GraphPlan {
 	const nodes = [...positions.values()].sort(
 		(a, b) =>
 			Number(b.kind === "series") - Number(a.kind === "series") ||
@@ -267,60 +385,38 @@ export function placeLabels(
 	);
 	const labels = new Map<string, GraphLabel>();
 	const occupied: Rect[] = nodes.map((n) => {
-		const r = n.ringRadius + 4;
+		const r = n.ringRadius * 1.2 + 2;
 		return { x: n.x - r, y: n.y - r, w: 2 * r, h: 2 * r };
 	});
-	const samples: [number, number][] = [];
-	for (const edge of edges) {
-		const a = positions.get(edge.source);
-		const b = positions.get(edge.target);
-		if (!a || !b) continue;
-		const c = curve(a, b, edge.kind);
-		if (!c) continue;
-		const steps = Math.min(
-			36,
-			Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 10),
-		);
-		for (let i = 1; i < steps; i++) {
-			const t = i / steps;
-			const u = 1 - t;
-			samples.push([
-				u * u * c.start[0] + 2 * u * t * c.cx + t * t * c.end[0],
-				u * u * c.start[1] + 2 * u * t * c.cy + t * t * c.end[1],
-			]);
-		}
-	}
+	const links = alternatives(positions, edges, pinned);
 	for (const n of nodes) {
-		const series = n.kind === "series";
-		const w = (n.labelWidth * (series ? 1.1 : 1) + 6) * scale;
-		const h = n.lines.length * 19 * scale;
-		// Keep the tall ascenders of the serif CJK face above the focus ring,
-		// even when titles are magnified to compensate for a narrow viewport.
-		const gap = n.ringRadius + Math.max(6, (series ? 8 : 6) * scale);
-		const slides = Math.max(0, Math.min(w * 0.32, w / 2 - gap));
-		const sides = [
-			[0, gap],
-			[0, -gap - h],
-			[gap + w / 2, -h / 2],
-			[-gap - w / 2, -h / 2],
-			[slides, gap],
-			[-slides, gap],
-			[slides, -gap - h],
-			[-slides, -gap - h],
-		];
+		const size = metrics?.get(n.id);
+		const w =
+			(size?.width ?? n.labelWidth * (n.kind === "series" ? 1.12 : 1)) * scale;
+		const h = (size?.height ?? n.lines.length * 19 + 5) * scale;
+		const gap = n.ringRadius * 1.2 + 5;
+		const old = pinned?.labels.get(n.id);
+		const slots = pinned
+			? old?.visible
+				? [[old.x, old.y]]
+				: []
+			: labelOffsets(w, h, gap);
+		const label = { x: 0, y: gap, width: w, height: h, visible: false };
+		labels.set(n.id, label);
 		let best = Number.POSITIVE_INFINITY;
-		let choice: Rect | undefined;
-		for (const [index, [dx, dy]] of sides.entries()) {
-			// A title near the frame edge may slide inward as long as it still
-			// lines up with its anchor.
+		let chosen: Rect | undefined;
+		let rank = 0;
+		for (const [dx, dy] of slots) {
+			let cost = rank++;
+			if (cost >= best) break;
 			const ideal = n.x + dx - w / 2;
 			const x = Math.max(field.x, Math.min(ideal, field.x + field.w - w));
-			if (Math.abs(x - ideal) > w * 0.3) continue;
-			const y = n.y + dy;
+			const idealY = n.y + dy;
+			const y = Math.max(field.y, Math.min(idealY, field.y + field.h - h));
 			if (
-				x < field.x ||
-				y < field.y ||
+				Math.abs(x - ideal) > w * 0.25 ||
 				x + w > field.x + field.w ||
+				Math.abs(y - idealY) > h * 0.25 ||
 				y + h > field.y + field.h
 			)
 				continue;
@@ -330,36 +426,37 @@ export function placeLabels(
 				)
 			)
 				continue;
-			let cost = index * (series ? 1.75 : 0.65);
-			for (const [px, py] of samples) {
-				if (px >= x && px <= x + w && py >= y && py <= y + h) cost++;
+			// Clearance also covers the arrowhead and the moving reference dot.
+			const box = { x: x - 5, y: y - 5, w: w + 10, h: h + 10 };
+			// Prefer sliding the title over changing several independent arcs.
+			for (const link of links) {
+				const index = link.options.findIndex((option) => !option.hits(box));
+				if (index < 0) {
+					cost = Number.POSITIVE_INFINITY;
+					break;
+				}
+				cost += index * 14;
 				if (cost >= best) break;
 			}
 			if (cost < best) {
 				best = cost;
-				choice = { x, y, w, h };
+				chosen = box;
+				label.x = x + w / 2 - n.x;
+				label.y = y - n.y;
+				label.visible = true;
 			}
-			if (best === 0) break;
 		}
-		// At overview scales, omit a title only if all eight slots are
-		// occupied. Its anchor, accessible name and directory entry remain.
-		if (choice) {
-			occupied.push({ x: choice.x - 4, y: choice.y - 3, w: w + 8, h: h + 6 });
-			labels.set(n.id, {
-				x: choice.x + w / 2 - n.x,
-				y: choice.y - n.y,
-				width: w,
-				height: h,
-				visible: true,
-			});
-		} else {
-			const x = Math.max(
-				field.x + w / 2,
-				Math.min(n.x, field.x + field.w - w / 2),
-			);
-			const y = n.y + gap + h > field.y + field.h ? -gap - h : gap;
-			labels.set(n.id, { x: x - n.x, y, width: w, height: h, visible: false });
+		if (!chosen) continue;
+		// Retain only curves that clear every accepted title. Each link
+		// must have at least one route before the label can be accepted.
+		const box = chosen;
+		occupied.push(box);
+		for (const link of links) {
+			link.options = link.options.filter((option) => !option.hits(box));
 		}
 	}
-	return labels;
+	return {
+		labels,
+		bends: new Map(links.map(({ edge, options }) => [edge, options[0].offset])),
+	};
 }

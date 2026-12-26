@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
 	edgePath,
-	placeLabels,
+	planGraph,
 	positionGraph,
 	simulateGraph,
 } from "../src/components/organisms/post-graph-layout.ts";
@@ -99,7 +99,7 @@ test("label placement clears links and protects series titles on crowded maps", 
 	Object.assign(b, { x: 250, y: 310 });
 	const field = { x: 0, y: 0, w: 500, h: 360 };
 	const links = [{ source: a.id, target: series.id, kind: "membership" }];
-	const labels = placeLabels(positions, links, field, 1);
+	const { labels } = planGraph(positions, links, field, 1);
 	assert.equal(labels.get(series.id).visible, true);
 	assert.ok(
 		labels.get(series.id).y < 0,
@@ -123,7 +123,7 @@ test("label placement clears links and protects series titles on crowded maps", 
 			);
 		}
 	}
-	const dense = placeLabels(
+	const { labels: dense } = planGraph(
 		positions,
 		links,
 		{ x: 175, y: 100, w: 150, h: 140 },
