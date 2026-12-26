@@ -176,6 +176,7 @@ export const zh_TW: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"本文已加密保護，請訪問部落格網站輸入密碼閱讀全文。",
 
+	[Key.imageFailed]: "圖片載入失敗",
 	[Key.imageViewer]: "圖片檢視器",
 	[Key.openImage]: "開啟圖片",
 	[Key.previousImage]: "上一張",
@@ -328,13 +329,19 @@ export const zh_TW: Translation = {
 	[Key.sharePageLink]: "分享頁面連結",
 
 	[Key.shareArticle]: "分享文章",
+	[Key.nativeShareDescription]: "用系統分享文章連結，或產生分享海報。",
 	[Key.shareArticleDescription]: "生成精美分享圖或複製連結，與更多人分享本文。",
+	[Key.sharePoster]: "分享海報",
+	[Key.nativeShareFailed]: "分享失敗，請嘗試複製連結。",
 	[Key.generateSharePoster]: "生成分享海報",
 	[Key.generatingSharePoster]: "正在生成分享圖...",
 	[Key.sharePosterPreviewAlt]: "文章《{title}》的分享海報預覽",
 	[Key.downloadSharePoster]: "下載分享圖",
 	[Key.sharePosterFailed]: "分享圖生成失敗，請重試",
 	[Key.retry]: "重試",
+	[Key.readingMode]: "沉浸式閱讀",
+	[Key.exitReading]: "退出沉浸式閱讀",
+	[Key.wideReading]: "加寬內文",
 	[Key.backToTop]: "返回頂部",
 	[Key.backToComment]: "直達評論",
 	[Key.notFound]: "404",

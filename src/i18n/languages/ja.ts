@@ -183,6 +183,7 @@ export const ja: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"この記事は暗号化されています。Webサイトでパスワードを入力してご覧ください。",
 
+	[Key.imageFailed]: "画像を読み込めません",
 	[Key.imageViewer]: "画像ビューアー",
 	[Key.openImage]: "画像を開く",
 	[Key.previousImage]: "前の画像",
@@ -337,8 +338,12 @@ export const ja: Translation = {
 	[Key.sharePageLink]: "ページリンクを共有",
 
 	[Key.shareArticle]: "記事をシェア",
+	[Key.nativeShareDescription]:
+		"端末の共有機能でリンクを送るか、ポスターを作成できます。",
 	[Key.shareArticleDescription]:
 		"シェアカードを生成するかリンクをコピーして、みんなと共有しましょう。",
+	[Key.sharePoster]: "シェアカード",
+	[Key.nativeShareFailed]: "共有できませんでした。リンクをコピーしてください。",
 	[Key.generateSharePoster]: "シェアカードを生成",
 	[Key.generatingSharePoster]: "シェアカードを生成中...",
 	[Key.sharePosterPreviewAlt]: "「{title}」のシェアカードプレビュー",
@@ -346,6 +351,9 @@ export const ja: Translation = {
 	[Key.sharePosterFailed]:
 		"シェアカードの生成に失敗しました。再試行してください。",
 	[Key.retry]: "再試行",
+	[Key.readingMode]: "集中読書モード",
+	[Key.exitReading]: "集中読書モードを終了",
+	[Key.wideReading]: "本文の幅を広げる",
 	[Key.backToTop]: "トップへ戻る",
 	[Key.backToComment]: "コメントへ移動",
 	[Key.notFound]: "404",

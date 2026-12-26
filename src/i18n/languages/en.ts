@@ -187,6 +187,7 @@ export const en: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"This post is encrypted. Please visit the website and enter the password to read the full article.",
 
+	[Key.imageFailed]: "Image unavailable",
 	[Key.imageViewer]: "Image viewer",
 	[Key.openImage]: "Open image",
 	[Key.previousImage]: "Previous image",
@@ -340,14 +341,21 @@ export const en: Translation = {
 	[Key.sharePageLink]: "Share page link",
 
 	[Key.shareArticle]: "Share Article",
+	[Key.nativeShareDescription]:
+		"Share the link from your device or create a poster.",
 	[Key.shareArticleDescription]:
 		"Generate a share poster or copy the link to share this article.",
+	[Key.sharePoster]: "Share poster",
+	[Key.nativeShareFailed]: "Sharing failed. Try copying the link.",
 	[Key.generateSharePoster]: "Generate Share Poster",
 	[Key.generatingSharePoster]: "Generating share poster...",
 	[Key.sharePosterPreviewAlt]: "Share poster preview for {title}",
 	[Key.downloadSharePoster]: "Download Image",
 	[Key.sharePosterFailed]: "Failed to generate share poster. Please retry.",
 	[Key.retry]: "Retry",
+	[Key.readingMode]: "Immersive reading",
+	[Key.exitReading]: "Exit immersive reading",
+	[Key.wideReading]: "Wide text column",
 	[Key.backToTop]: "Back to top",
 	[Key.backToComment]: "Scroll to comments",
 	[Key.notFound]: "404",

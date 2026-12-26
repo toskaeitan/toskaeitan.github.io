@@ -109,9 +109,15 @@ html:root .post-card .custom-md .katex {
     margin-inline: auto;
 }
 
+.post-card .custom-md img[src*="/images/posts/diagrams/"] + .image-failed-inline {
+    max-width: min(100%, 32.5rem);
+}
+
 /* The page theme, including manual overrides, selects the matching artwork. */
 html.dark .custom-md img[src*="/images/posts/diagrams/"][src$="-light.svg"],
-html:not(.dark) .custom-md img[src*="/images/posts/diagrams/"][src$="-dark.svg"] {
+html:not(.dark) .custom-md img[src*="/images/posts/diagrams/"][src$="-dark.svg"],
+html.dark .custom-md img[src*="/images/posts/diagrams/"][src$="-light.svg"] + .image-failed-inline,
+html:not(.dark) .custom-md img[src*="/images/posts/diagrams/"][src$="-dark.svg"] + .image-failed-inline {
     display: none;
 }
 

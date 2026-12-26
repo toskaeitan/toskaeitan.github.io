@@ -1,10 +1,10 @@
 <script lang="ts">
 import Button from "@components/atoms/action/Button.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
 import Dialog from "@components/atoms/overlay/Dialog.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 import {
 	generateSharePoster,
 	getSharePosterPalette,
@@ -43,6 +43,7 @@ let posterState = $state<"idle" | "generating" | "ready" | "error">("idle");
 let posterBlobUrl = $state<string | null>(null);
 let posterAbortController: AbortController | null = null;
 let currentGenerationToken = 0;
+let nativeShare = $state<boolean>();
 let copied = $state(false);
 let copyTimeout: number | null = null;
 
@@ -72,6 +73,10 @@ function invalidatePoster() {
 }
 
 onMount(() => {
+	nativeShare =
+		typeof navigator.share === "function" &&
+		(!navigator.canShare ||
+			navigator.canShare({ title, url: getAbsolutePostUrl() }));
 	const root = document.documentElement;
 	let dark = root.classList.contains("dark");
 	const observer = new MutationObserver(() => {
@@ -91,15 +96,8 @@ onMount(() => {
 });
 
 onDestroy(() => {
-	if (posterAbortController) {
-		posterAbortController.abort();
-		posterAbortController = null;
-	}
-	if (copyTimeout) {
-		clearTimeout(copyTimeout);
-		copyTimeout = null;
-	}
-	revokeBlobUrl();
+	invalidatePoster();
+	if (copyTimeout) clearTimeout(copyTimeout);
 });
 
 function getAbsolutePostUrl(): string {
@@ -107,6 +105,17 @@ function getAbsolutePostUrl(): string {
 	const origin = window.location.origin;
 	const cleanPath = postPath.startsWith("/") ? postPath : `/${postPath}`;
 	return `${origin}${cleanPath}`.split("?")[0].split("#")[0];
+}
+
+async function sharePost() {
+	try {
+		await navigator.share({ title, url: getAbsolutePostUrl() });
+	} catch (error) {
+		if (error instanceof DOMException && error.name === "AbortError") return;
+		showSnackbar(i18n(I18nKey.nativeShareFailed), {
+			icon: "material-symbols:error-outline-rounded",
+		});
+	}
 }
 
 async function copyPostLink() {
@@ -224,17 +233,29 @@ function downloadPoster() {
 					{i18n(I18nKey.shareArticle)}
 				</h2>
 				<p class="text-[var(--on-surface-variant)] text-sm m-0 mt-0.5 leading-snug line-clamp-2">
-					{i18n(I18nKey.shareArticleDescription)}
+					{i18n(nativeShare ? I18nKey.nativeShareDescription : I18nKey.shareArticleDescription)}
 				</p>
 			</div>
 		</div>
 
-		<div class="flex items-center gap-2.5 shrink-0 w-full sm:w-auto justify-end">
+		<div class="article-share__actions flex flex-wrap items-center gap-2.5 shrink-0 w-full sm:w-auto justify-end">
+			{#if nativeShare}
+				<Button
+					variant="tonal"
+					size="small"
+					radius="full"
+					icon="material-symbols:ios-share-rounded"
+					label={i18n(I18nKey.sharePageLink)}
+					onclick={sharePost}
+				/>
+			{/if}
 			<Button
 				variant="filled"
 				size="small"
-				icon="material-symbols:share-outline-rounded"
-				label={i18n(I18nKey.shareArticle)}
+				radius="full"
+				disabled={nativeShare === undefined}
+				icon="material-symbols:image-outline-rounded"
+				label={i18n(I18nKey.sharePoster)}
 				onclick={openShareDialog}
 			/>
 		</div>
@@ -246,7 +267,7 @@ function downloadPoster() {
 
 	<!-- Share Dialog -->
 	{#if shareDialogOpen}
-		<Dialog bind:open={shareDialogOpen} title={i18n(I18nKey.shareArticle)} class="article-share-dialog">
+		<Dialog bind:open={shareDialogOpen} title={i18n(I18nKey.sharePoster)} class="article-share-dialog">
 			<div class="share-dialog-content">
 				{#if posterState === "generating"}
 					<div class="share-poster-status share-poster-status--loading">
@@ -309,8 +330,6 @@ function downloadPoster() {
 </section>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
-
 .article-share
 	&__watermark
 		position: absolute
@@ -326,6 +345,10 @@ function downloadPoster() {
 		> :global(svg)
 			width: 7.5rem
 			height: 7.5rem
+
+@media (max-width: 22.5rem)
+	.article-share__actions :global(.m3-button)
+		padding-inline: var(--m3e-space-3)
 
 :global(.article-share-dialog)
 	width: 100%

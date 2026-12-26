@@ -188,6 +188,7 @@ export const vi: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"Bài viết đã được mã hóa. Vui lòng truy cập trang web để mở khóa.",
 
+	[Key.imageFailed]: "Không tải được ảnh",
 	[Key.imageViewer]: "Trình xem ảnh",
 	[Key.openImage]: "Mở ảnh",
 	[Key.previousImage]: "Ảnh trước",
@@ -341,14 +342,21 @@ export const vi: Translation = {
 	[Key.sharePageLink]: "Chia sẻ liên kết trang",
 
 	[Key.shareArticle]: "Chia sẻ bài viết",
+	[Key.nativeShareDescription]:
+		"Chia sẻ liên kết từ thiết bị hoặc tạo áp phích.",
 	[Key.shareArticleDescription]:
 		"Tạo ảnh chia sẻ hoặc sao chép liên kết bài viết.",
+	[Key.sharePoster]: "Ảnh chia sẻ",
+	[Key.nativeShareFailed]: "Không thể chia sẻ. Hãy thử sao chép liên kết.",
 	[Key.generateSharePoster]: "Tạo ảnh chia sẻ",
 	[Key.generatingSharePoster]: "Đang tạo ảnh chia sẻ...",
 	[Key.sharePosterPreviewAlt]: "Xem trước ảnh chia sẻ cho {title}",
 	[Key.downloadSharePoster]: "Tải ảnh về",
 	[Key.sharePosterFailed]: "Tạo ảnh chia sẻ thất bại. Vui lòng thử lại.",
 	[Key.retry]: "Thử lại",
+	[Key.readingMode]: "Đọc tập trung",
+	[Key.exitReading]: "Thoát chế độ đọc tập trung",
+	[Key.wideReading]: "Mở rộng cột văn bản",
 	[Key.backToTop]: "Về đầu trang",
 	[Key.backToComment]: "Đến bình luận",
 	[Key.notFound]: "404",

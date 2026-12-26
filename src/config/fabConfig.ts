@@ -10,6 +10,7 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  * - size："small" | "regular"（默认）| "large"；
  * - offset：右下角边距（支持 CSS 变量或具体像素）；
  * - items：操作按钮清单（按数组顺序渲染）：
+ *   - type: "reading" —— 文章页沉浸式阅读与桌面加宽；
  *   - type: "top" —— 平滑返回顶部按钮（滚过横幅后自动浮现）；
  *   - type: "toc" —— 悬浮文章目录面板（桌面端已有侧栏粘性 TOC，默认仅在 mobile/tablet 显示）；
  *   - type: "comment" —— 直达评论区按钮（评论系统关闭或文章关闭评论时零 DOM 产物）；
@@ -28,6 +29,7 @@ export const fabConfig: FabConfig = withUserConfig("fab", {
 		right: "var(--m3e-space-6)",
 	},
 	items: [
+		{ type: "reading", enable: true },
 		{
 			type: "top",
 			enable: true,

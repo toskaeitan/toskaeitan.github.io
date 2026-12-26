@@ -18,6 +18,10 @@ const translations = [en, es, id, ja, ko, th, tr, vi, zh_CN, zh_TW];
 const shareKeys = [
 	I18nKey.shareArticle,
 	I18nKey.shareArticleDescription,
+	I18nKey.nativeShareDescription,
+	I18nKey.sharePageLink,
+	I18nKey.sharePoster,
+	I18nKey.nativeShareFailed,
 	I18nKey.generateSharePoster,
 	I18nKey.generatingSharePoster,
 	I18nKey.sharePosterPreviewAlt,

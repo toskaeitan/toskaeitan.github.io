@@ -184,6 +184,7 @@ export const ko: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"이 글은 암호화되었습니다. 웹사이트를 방문하여 비밀번호를 입력해 읽어주세요.",
 
+	[Key.imageFailed]: "이미지를 불러올 수 없습니다",
 	[Key.imageViewer]: "이미지 뷰어",
 	[Key.openImage]: "이미지 열기",
 	[Key.previousImage]: "이전 이미지",
@@ -338,14 +339,21 @@ export const ko: Translation = {
 	[Key.sharePageLink]: "페이지 링크 공유",
 
 	[Key.shareArticle]: "게시글 공유",
+	[Key.nativeShareDescription]:
+		"기기에서 링크를 공유하거나 포스터를 만들어 보세요.",
 	[Key.shareArticleDescription]:
 		"공유 카드를 생성하거나 링크를 복사하여 공유하세요.",
+	[Key.sharePoster]: "공유 카드",
+	[Key.nativeShareFailed]: "공유하지 못했습니다. 링크를 복사해 보세요.",
 	[Key.generateSharePoster]: "공유 카드 생성",
 	[Key.generatingSharePoster]: "공유 카드를 생성하는 중...",
 	[Key.sharePosterPreviewAlt]: "「{title}」 공유 카드 미리보기",
 	[Key.downloadSharePoster]: "이미지 다운로드",
 	[Key.sharePosterFailed]: "공유 카드 생성에 실패했습니다. 다시 시도해 주세요.",
 	[Key.retry]: "다시 시도",
+	[Key.readingMode]: "몰입형 읽기",
+	[Key.exitReading]: "몰입형 읽기 종료",
+	[Key.wideReading]: "본문 너비 확장",
 	[Key.backToTop]: "맨 위로 돌아가기",
 	[Key.backToComment]: "댓글로 이동",
 	[Key.notFound]: "404",

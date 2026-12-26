@@ -135,6 +135,7 @@ class FabController {
 	private setMobileControlsHidden(hidden: boolean): void {
 		const controls = document.getElementById("floating-controls");
 		if (!controls) return;
+		if (hidden && document.body.hasAttribute("data-reading")) return;
 		if (hidden && controls.contains(document.activeElement)) {
 			(document.activeElement as HTMLElement).blur();
 		}
@@ -152,6 +153,14 @@ class FabController {
 	}
 
 	private bindEvents(): void {
+		// Switching layouts repositions the article. Do not interpret that
+		// correction as a swipe and immediately hide the focused control.
+		for (const id of ["fab-reading-btn", "reading-exit"]) {
+			document
+				.getElementById(id)
+				?.addEventListener("click", () => this.resetMobileVisibility());
+		}
+
 		const tocBtn = document.getElementById("fab-toc-btn");
 		const closeBtn = document.getElementById("floating-toc-close-btn");
 		const panel = document.getElementById("floating-toc-panel");
@@ -293,6 +302,7 @@ class FabController {
 		this.resetMobileVisibility();
 		const container = document.getElementById("swup-container");
 		const currentPage = container?.dataset.currentPage;
+		if (currentPage !== "post") delete document.body.dataset.reading;
 		const hasCommentsAttr = container?.dataset.hasComments;
 		const items = document.querySelectorAll<HTMLElement>("[data-fab-item]");
 

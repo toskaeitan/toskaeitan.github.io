@@ -188,6 +188,7 @@ export const es: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"Este artículo está cifrado. Visite el sitio web para ingresar la contraseña.",
 
+	[Key.imageFailed]: "Imagen no disponible",
 	[Key.imageViewer]: "Visor de imágenes",
 	[Key.openImage]: "Abrir imagen",
 	[Key.previousImage]: "Imagen anterior",
@@ -342,14 +343,21 @@ export const es: Translation = {
 	[Key.sharePageLink]: "Compartir enlace de la página",
 
 	[Key.shareArticle]: "Compartir artículo",
+	[Key.nativeShareDescription]:
+		"Comparte el enlace desde tu dispositivo o crea un póster.",
 	[Key.shareArticleDescription]:
 		"Genera una tarjeta para compartir o copia el enlace.",
+	[Key.sharePoster]: "Cartel",
+	[Key.nativeShareFailed]: "No se pudo compartir. Prueba a copiar el enlace.",
 	[Key.generateSharePoster]: "Generar tarjeta de compartir",
 	[Key.generatingSharePoster]: "Generando tarjeta de compartir...",
 	[Key.sharePosterPreviewAlt]: "Vista previa de la tarjeta para {title}",
 	[Key.downloadSharePoster]: "Descargar imagen",
 	[Key.sharePosterFailed]: "No se pudo generar la tarjeta. Inténtalo de nuevo.",
 	[Key.retry]: "Reintentar",
+	[Key.readingMode]: "Lectura inmersiva",
+	[Key.exitReading]: "Salir de la lectura inmersiva",
+	[Key.wideReading]: "Columna de texto ancha",
 	[Key.backToTop]: "Volver arriba",
 	[Key.backToComment]: "Ir a los comentarios",
 	[Key.notFound]: "404",

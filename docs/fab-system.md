@@ -116,6 +116,12 @@ resolveDeviceClasses(undefined)              => "flex"              // 全设备
 2. **文章级检查**：若特定文章 frontmatter 设置 `comments: false`，文章页面容器标记 `data-has-comments="false"`；
 3. **运行时协同**：`FabController.syncPageState()` 在 Swup 每次页面切换后，自动检测当前页面评论区节点（`#comments, [data-comment-section]`），无评论区时平滑隐藏评论按钮。
 
+### 5.2 沉浸式阅读
+
+在 `fabConfig.items` 中启用 `reading` 后，文章页显示书本按钮。进入阅读模式后收起导航和侧栏，保留悬浮目录和退出按钮。视口宽度不小于 68rem 时还可以加宽正文。按 Esc 先关闭打开的目录，再按一次退出阅读模式。
+
+通过 Swup 在文章之间跳转时保留阅读模式和宽度，离开文章页时重置。移动端在阅读模式下滚动时始终显示退出按钮。
+
 ---
 
 ## 6. Swup 持久外壳（Persistent Shell）协同
