@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
 	edgePath,
+	placeLabels,
 	positionGraph,
 	simulateGraph,
 } from "../src/components/organisms/post-graph-layout.ts";
@@ -81,6 +82,60 @@ test("the layout preserves compound names and clears long labels on both axes", 
 			}
 		}
 	}
+});
+
+test("label placement clears links and protects series titles on crowded maps", () => {
+	const { nodes } = buildPostGraph(
+		[post("a", { series: "algebra" }), post("b")],
+		catalog,
+		site,
+	);
+	const { positions } = positionGraph([nodes], [], 500, 360);
+	const series = positions.get("series:algebra");
+	const a = positions.get("post:a");
+	const b = positions.get("post:b");
+	Object.assign(series, { x: 250, y: 170 });
+	Object.assign(a, { x: 250, y: 310 });
+	Object.assign(b, { x: 250, y: 310 });
+	const field = { x: 0, y: 0, w: 500, h: 360 };
+	const links = [{ source: a.id, target: series.id, kind: "membership" }];
+	const labels = placeLabels(positions, links, field, 1);
+	assert.equal(labels.get(series.id).visible, true);
+	assert.ok(
+		labels.get(series.id).y < 0,
+		"use the clear space above the series",
+	);
+	for (const [id, label] of labels) {
+		if (!label.visible) continue;
+		const node = positions.get(id);
+		assert.ok(
+			node.y + label.y >= 0 && node.y + label.y + label.height <= field.h,
+		);
+		for (const [otherId, other] of labels) {
+			if (!other.visible || id === otherId) continue;
+			const target = positions.get(otherId);
+			const dy = target.y + other.y - node.y - label.y;
+			const dx = Math.abs(target.x + other.x - node.x - label.x);
+			assert.ok(
+				dx >= (label.width + other.width) / 2 ||
+					dy >= label.height ||
+					-dy >= other.height,
+			);
+		}
+	}
+	const dense = placeLabels(
+		positions,
+		links,
+		{ x: 175, y: 100, w: 150, h: 140 },
+		1.25,
+	);
+	assert.equal(dense.get(series.id).visible, true);
+	assert.equal(dense.get(a.id).visible, false);
+	assert.equal(
+		dense.size,
+		positions.size,
+		"titles can recede without losing their links",
+	);
 });
 
 test("large hubs stay inside the hit target and edges clear both rings", () => {

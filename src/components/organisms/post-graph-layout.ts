@@ -79,15 +79,15 @@ export function positionGraph(
 
 	// Scale area linearly, keeping isolated posts visible and even the
 	// largest diamond and its focus ring inside the 24px hit radius.
-	const minRadius = 5;
-	const maxRadius = 14;
+	const minRadius = 4.5;
+	const maxRadius = 12;
 	const maxDegree = Math.max(1, ...degree.values());
-	const areaStep = Math.min(16, (maxRadius ** 2 - minRadius ** 2) / maxDegree);
+	const areaStep = Math.min(11, (maxRadius ** 2 - minRadius ** 2) / maxDegree);
 	const positions = new Map<string, PlotNode>();
 	const total = degree.size;
 	const portrait = width < height;
-	const spreadX = groups.length > 1 ? (portrait ? 0.14 : 0.31) : 0;
-	const spreadY = groups.length > 1 ? (portrait ? 0.29 : 0.21) : 0;
+	const spreadX = groups.length > 1 ? (portrait ? 0.14 : 0.28) : 0;
+	const spreadY = groups.length > 1 ? (portrait ? 0.31 : 0.245) : 0;
 	let offset = 0;
 	for (const group of groups) {
 		const angle =
@@ -125,7 +125,7 @@ export function positionGraph(
 				y: homeY + Math.sin(theta) * distance,
 				degree: connectionsAtNode,
 				radius,
-				ringRadius: radius + 3,
+				ringRadius: radius + (node.kind === "series" ? 6 : 3),
 				lines,
 				labelWidth,
 			});
@@ -181,43 +181,39 @@ export function simulateGraph(
 			"links",
 			forceLink<PlotNode, GraphEdge>(links)
 				.id((node) => node.id)
-				.distance((edge) => (edge.kind === "membership" ? 103 : 134))
-				.strength((edge) => (edge.kind === "membership" ? 0.09 : 0.055)),
+				.distance((edge) => (edge.kind === "membership" ? 115 : 158))
+				.strength((edge) => (edge.kind === "membership" ? 0.15 : 0.042)),
 		)
 		.force("charge", forceManyBody().strength(-250))
 		.force(
 			"labels",
 			forceCollide<PlotNode>(
-				(node) => 33 + node.ringRadius + (node.lines.length - 1) * 5,
+				(node) => 42 + node.ringRadius + (node.lines.length - 1) * 4,
 			).iterations(2),
 		)
 		.force("titles", () => separateLabels(nodes))
 		.force(
 			"x",
-			forceX<PlotNode>((node) => node.homeX).strength(portrait ? 0.22 : 0.09),
+			forceX<PlotNode>((node) => node.homeX).strength(portrait ? 0.25 : 0.115),
 		)
 		.force(
 			"y",
-			forceY<PlotNode>((node) => node.homeY).strength(portrait ? 0.11 : 0.15),
+			forceY<PlotNode>((node) => node.homeY).strength(portrait ? 0.095 : 0.12),
 		)
 		.alphaDecay(0.038)
 		.velocityDecay(0.42)
 		.stop();
 }
 
-// Clip at the node boundary. Reciprocal references bow to opposite sides.
-export function edgePath(
-	from: PlotNode,
-	to: PlotNode,
-	kind: GraphEdge["kind"],
-): string {
+// Share the same quadratic curve between the renderer and the label planner.
+function curve(from: PlotNode, to: PlotNode, kind: GraphEdge["kind"]) {
 	const dx = to.x - from.x;
 	const dy = to.y - from.y;
 	const length = Math.hypot(dx, dy);
 	const start = from.ringRadius + 1;
 	const end = to.ringRadius + (kind === "reference" ? 3 : 1);
-	if (length <= start + end) return "";
-	const bend = kind === "reference" ? Math.min(22, length * 0.12) : 0;
+	if (length <= start + end) return null;
+	const bend = kind === "reference" ? Math.min(35, length * 0.15) : 0;
 	const cx = (from.x + to.x) / 2 - (dy / length) * bend;
 	const cy = (from.y + to.y) / 2 + (dx / length) * bend;
 	const clip = (node: PlotNode, radius: number) => {
@@ -227,5 +223,143 @@ export function edgePath(
 			node.y + ((cy - node.y) / distance) * radius,
 		];
 	};
-	return `M ${clip(from, start)} Q ${cx} ${cy} ${clip(to, end)}`;
+	return { start: clip(from, start), cx, cy, end: clip(to, end) };
+}
+
+// Clip at the node boundary. Reciprocal references bow to opposite sides.
+export function edgePath(
+	from: PlotNode,
+	to: PlotNode,
+	kind: GraphEdge["kind"],
+): string {
+	const c = curve(from, to, kind);
+	return c ? `M ${c.start} Q ${c.cx} ${c.cy} ${c.end}` : "";
+}
+
+interface Rect {
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+}
+
+export interface GraphLabel {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	visible: boolean;
+}
+
+// Reserve space for the series and hubs first. Prefer horizontal whitespace
+// above or below each point. Side placements keep spokes clear of the text.
+// All coordinates are in the graph's own viewBox, independent of pan.
+export function placeLabels(
+	positions: Map<string, PlotNode>,
+	edges: GraphEdge[],
+	field: Rect,
+	scale: number,
+) {
+	const nodes = [...positions.values()].sort(
+		(a, b) =>
+			Number(b.kind === "series") - Number(a.kind === "series") ||
+			b.degree - a.degree,
+	);
+	const labels = new Map<string, GraphLabel>();
+	const occupied: Rect[] = nodes.map((n) => {
+		const r = n.ringRadius + 4;
+		return { x: n.x - r, y: n.y - r, w: 2 * r, h: 2 * r };
+	});
+	const samples: [number, number][] = [];
+	for (const edge of edges) {
+		const a = positions.get(edge.source);
+		const b = positions.get(edge.target);
+		if (!a || !b) continue;
+		const c = curve(a, b, edge.kind);
+		if (!c) continue;
+		const steps = Math.min(
+			36,
+			Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 10),
+		);
+		for (let i = 1; i < steps; i++) {
+			const t = i / steps;
+			const u = 1 - t;
+			samples.push([
+				u * u * c.start[0] + 2 * u * t * c.cx + t * t * c.end[0],
+				u * u * c.start[1] + 2 * u * t * c.cy + t * t * c.end[1],
+			]);
+		}
+	}
+	for (const n of nodes) {
+		const series = n.kind === "series";
+		const w = (n.labelWidth * (series ? 1.1 : 1) + 6) * scale;
+		const h = n.lines.length * 19 * scale;
+		// Keep the tall ascenders of the serif CJK face above the focus ring,
+		// even when titles are magnified to compensate for a narrow viewport.
+		const gap = n.ringRadius + Math.max(6, (series ? 8 : 6) * scale);
+		const slides = Math.max(0, Math.min(w * 0.32, w / 2 - gap));
+		const sides = [
+			[0, gap],
+			[0, -gap - h],
+			[gap + w / 2, -h / 2],
+			[-gap - w / 2, -h / 2],
+			[slides, gap],
+			[-slides, gap],
+			[slides, -gap - h],
+			[-slides, -gap - h],
+		];
+		let best = Number.POSITIVE_INFINITY;
+		let choice: Rect | undefined;
+		for (const [index, [dx, dy]] of sides.entries()) {
+			// A title near the frame edge may slide inward as long as it still
+			// lines up with its anchor.
+			const ideal = n.x + dx - w / 2;
+			const x = Math.max(field.x, Math.min(ideal, field.x + field.w - w));
+			if (Math.abs(x - ideal) > w * 0.3) continue;
+			const y = n.y + dy;
+			if (
+				x < field.x ||
+				y < field.y ||
+				x + w > field.x + field.w ||
+				y + h > field.y + field.h
+			)
+				continue;
+			if (
+				occupied.some(
+					(b) => x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y,
+				)
+			)
+				continue;
+			let cost = index * (series ? 1.75 : 0.65);
+			for (const [px, py] of samples) {
+				if (px >= x && px <= x + w && py >= y && py <= y + h) cost++;
+				if (cost >= best) break;
+			}
+			if (cost < best) {
+				best = cost;
+				choice = { x, y, w, h };
+			}
+			if (best === 0) break;
+		}
+		// At overview scales, omit a title only if all eight slots are
+		// occupied. Its anchor, accessible name and directory entry remain.
+		if (choice) {
+			occupied.push({ x: choice.x - 4, y: choice.y - 3, w: w + 8, h: h + 6 });
+			labels.set(n.id, {
+				x: choice.x + w / 2 - n.x,
+				y: choice.y - n.y,
+				width: w,
+				height: h,
+				visible: true,
+			});
+		} else {
+			const x = Math.max(
+				field.x + w / 2,
+				Math.min(n.x, field.x + field.w - w / 2),
+			);
+			const y = n.y + gap + h > field.y + field.h ? -gap - h : gap;
+			labels.set(n.id, { x: x - n.x, y, width: w, height: h, visible: false });
+		}
+	}
+	return labels;
 }

@@ -9,6 +9,7 @@ import { bindGraphGestures, maxZoom, minZoom } from "./post-graph-gestures";
 import {
 	edgePath,
 	type PlotNode,
+	placeLabels,
 	positionGraph,
 	simulateGraph,
 } from "./post-graph-layout";
@@ -38,6 +39,11 @@ let bodies = new Map<string, PlotNode>();
 let live = $state.raw<Map<string, PlotNode>>();
 let reduced = $state(false);
 let active = $state("");
+let highlightedGroup = $state("");
+// Plan labels only on settled positions. While dragging, their offsets stay
+// attached to the nodes without a layout search on every animation frame.
+let settled = $state.raw<Map<string, PlotNode>>();
+
 const groups = $derived.by(() => {
 	const byGroup = new Map<string, GraphNode[]>();
 	for (const node of nodes) {
@@ -58,7 +64,7 @@ function groupColor(name: string, colorHue: number | undefined): string {
 		}
 		hue = (hash >>> 0) % 360;
 	}
-	return `oklch(from var(--primary) calc(l * 0.94) max(c, 0.12) ${hue})`;
+	return `oklch(from var(--primary) calc(l * 0.96) max(c, 0.105) ${hue})`;
 }
 const colors = $derived(
 	new Map(groups.map(([name]) => [name, groupColor(name, colorHues[name])])),
@@ -77,6 +83,58 @@ const { positions: seed, connections } = $derived(
 	),
 );
 const positions = $derived(live ?? seed);
+const focused = $derived(positions.get(active));
+const groupIndex = $derived(new Map(groups.map(([key], i) => [key, i])));
+// Bucket by tenths to avoid reflow at every wheel or pinch event.
+const labelScale = $derived(
+	Math.max(
+		0.6,
+		Math.min(
+			1.85,
+			Math.round((plotWidth / (width || 760) / zoom) * (width < 800 ? 9 : 10)) /
+				10,
+		),
+	),
+);
+const framing = $derived.by(() => {
+	const points = [...(settled ?? seed).values()];
+	if (!points.length) return { x: 0, y: 0, k: 1 };
+	const left = Math.min(...points.map((p) => p.x - p.labelWidth / 2 - 22));
+	const right = Math.max(...points.map((p) => p.x + p.labelWidth / 2 + 22));
+	const top = Math.min(...points.map((p) => p.y - p.ringRadius - 26));
+	const bottom = Math.max(
+		...points.map((p) => p.y + p.ringRadius + 26 + p.lines.length * 19),
+	);
+	const k = Math.max(
+		minZoom,
+		Math.min(1, plotWidth / (right - left), plotHeight / (bottom - top)),
+	);
+	return { x: (left + right) / 2, y: (top + bottom) / 2, k };
+});
+const labels = $derived.by(() => {
+	const w = plotWidth / framing.k - 28;
+	const h = plotHeight / framing.k - 28;
+	return placeLabels(
+		settled ?? seed,
+		connections,
+		{
+			x: framing.x - w / 2,
+			y: framing.y - h / 2,
+			w,
+			h,
+		},
+		labelScale,
+	);
+});
+const clusters = $derived(
+	visible.map(([name]) => {
+		const items = [...positions.values()].filter((n) => n.group === name);
+		if (items.length < 2) return null;
+		const cx = items.reduce((x, n) => x + n.x, 0) / items.length;
+		const cy = items.reduce((y, n) => y + n.y, 0) / items.length;
+		return { name, cx, cy, radius: 96 + Math.sqrt(items.length) * 57 };
+	}),
+);
 const lines = $derived.by(() =>
 	connections.flatMap((edge) => {
 		const from = positions.get(edge.source);
@@ -85,6 +143,7 @@ const lines = $derived.by(() =>
 			? [
 					{
 						...edge,
+						group: from.group,
 						ink: colors.get(from.group),
 						path: edgePath(from, to, edge.kind),
 					},
@@ -99,6 +158,21 @@ const related = $derived.by(() => {
 		if (edge.target === active) ids.add(edge.source);
 	}
 	return ids;
+});
+// Clip only the links. Titles have a clear field even where a reference
+// has to cross one, without covering the background with opaque rectangles.
+const edgeWindow = $derived.by(() => {
+	const extent = Math.max(plotWidth, plotHeight) / minZoom;
+	let path = `M${-extent} ${-extent}h${2 * extent}v${2 * extent}h${-2 * extent}Z`;
+	for (const [id, label] of labels) {
+		if (!label.visible || (active && !related.has(id))) continue;
+		const node = positions.get(id);
+		if (!node) continue;
+		const x = node.x + label.x - label.width / 2;
+		const y = node.y + label.y;
+		path += `M${x} ${y}h${label.width}v${label.height}h${-label.width}Z`;
+	}
+	return path;
 });
 const posts = $derived(
 	[...seed.values()].filter((node) => node.kind === "post").length,
@@ -157,8 +231,9 @@ $effect(() => {
 			node.fx = node.fy = null;
 			simulation?.alphaTarget(0);
 			if (reduced) {
-				simulation?.alpha(0.4).tick(120);
+				simulation?.alpha(0.4).tick(150);
 				paintPositions();
+				settled = live;
 			}
 		},
 	});
@@ -179,10 +254,14 @@ $effect(() => {
 		plotWidth < plotHeight,
 	);
 	simulation = engine;
-	// Let the nodes spread before framing the graph, without overriding later gestures.
-	engine.tick(quiet ? 150 : 75);
+	// Fit a stable graph before first paint. Only animate physics after a drag.
+	engine.tick(150);
 	paintPositions();
-	if (!quiet) engine.on("tick", paintPositions).restart();
+	settled = untrack(() => live);
+	if (!quiet)
+		engine.on("tick", paintPositions).on("end", () => {
+			settled = live;
+		});
 	untrack(resetView);
 	return () => {
 		engine.stop();
@@ -195,28 +274,18 @@ function paintPositions() {
 }
 function toggle(name: string) {
 	active = "";
+	highlightedGroup = "";
 	hidden = hidden.includes(name)
 		? hidden.filter((key) => key !== name)
 		: [...hidden, name];
 }
 function resetView() {
 	if (!positions.size) return;
-	const points = [...positions.values()];
-	const left = Math.min(...points.map((p) => p.x - p.labelWidth / 2 - 20));
-	const right = Math.max(...points.map((p) => p.x + p.labelWidth / 2 + 20));
-	const top = Math.min(...points.map((p) => p.y - p.ringRadius - 20));
-	const bottom = Math.max(
-		...points.map((p) => p.y + p.ringRadius + 18 + p.lines.length * 19),
-	);
-	const scale = Math.max(
-		minZoom,
-		Math.min(1, plotWidth / (right - left), plotHeight / (bottom - top)),
-	);
 	gestures?.frame(
 		zoomIdentity
 			.translate(plotWidth / 2, plotHeight / 2)
-			.scale(scale)
-			.translate(-(left + right) / 2, -(top + bottom) / 2),
+			.scale(framing.k)
+			.translate(-framing.x, -framing.y),
 	);
 }
 function keydown(event: KeyboardEvent) {
@@ -253,7 +322,7 @@ function keydown(event: KeyboardEvent) {
 
 <section class="graph-card">
 	<header>
-		<h1>{i18n(I18nKey.graphTitle)}</h1>
+		<h1><Icon icon="material-symbols:hub-outline-rounded" />{i18n(I18nKey.graphTitle)}</h1>
 		<span class="counts" aria-live="polite">
 			{posts} {i18n(I18nKey.postsCount)}
 			{#if series} · {series} {i18n(series === 1 ? I18nKey.seriesCount : I18nKey.seriesCounts)}{/if}
@@ -267,7 +336,10 @@ function keydown(event: KeyboardEvent) {
 	{#if groups.length}
 		<div class="filters" role="group" aria-label={i18n(I18nKey.graphGroups)}>
 			{#each groups as [name, members] (name)}
-				<button type="button" class="group m3-state-layer" disabled={!ready} aria-pressed={!hidden.includes(name)} style:--ink={colors.get(name)} onclick={() => toggle(name)}>
+				<button type="button" class="group m3-state-layer" disabled={!ready} aria-pressed={!hidden.includes(name)} style:--ink={colors.get(name)}
+					onpointerenter={(event) => { if (event.pointerType === "mouse" && !hidden.includes(name)) highlightedGroup = name; }}
+					onpointerleave={() => highlightedGroup = ""}
+					onclick={() => toggle(name)}>
 					<span class="swatch" aria-hidden="true"></span>{name}
 					<span class="count" aria-hidden="true">{members.filter(node => node.kind === "post").length}</span>
 				</button>
@@ -281,35 +353,67 @@ function keydown(event: KeyboardEvent) {
 				<div class="viewport" onkeydown={keydown} role="region" aria-label={i18n(I18nKey.graphView)} tabindex="0">
 					<svg class="drawing" bind:this={drawing} width="100%" height="100%" viewBox={`0 0 ${plotWidth} ${plotHeight}`} role="group" aria-label={i18n(I18nKey.graphTitle)}>
 						<defs>
-							<marker id="graph-reference-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-								<path d="M0 0 8 4 0 8 2 4Z" fill="var(--edge-ink)" />
-							</marker>
+							<clipPath id="graph-clear-labels">
+								<path clip-rule="evenodd" d={edgeWindow} />
+							</clipPath>
+							{#each groups as [name], index (name)}
+								<radialGradient id={`graph-haze-${index}`} style:--ink={colors.get(name)}>
+									<stop stop-color="var(--ink)" stop-opacity=".09" />
+									<stop offset="1" stop-color="var(--ink)" stop-opacity="0" />
+								</radialGradient>
+								<marker id={`graph-arrow-${index}`} viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
+									<path d="M1 1 7 4 1 7" fill="none" stroke={colors.get(name)} stroke-width="1.4" stroke-linecap="round" />
+								</marker>
+							{/each}
 						</defs>
 						<g class="camera" transform={camera.toString()}>
-							{#each lines as edge}
-								{@const linked = active === edge.source || active === edge.target}
-								<path class="edge" class:membership={edge.kind === "membership"} class:linked class:muted={active && !linked} style:--ink={edge.ink}
-									d={edge.path} marker-end={edge.kind === "reference" ? "url(#graph-reference-arrow)" : undefined} aria-hidden="true" />
+							{#each clusters as cluster}
+								{#if cluster}
+									<circle pointer-events="none" cx={cluster.cx} cy={cluster.cy} r={cluster.radius}
+										fill={`url(#graph-haze-${groupIndex.get(cluster.name)})`} />
+								{/if}
 							{/each}
+							<g clip-path="url(#graph-clear-labels)">
+								{#each lines as edge}
+									{@const linked = active === edge.source || active === edge.target}
+									{@const faded = active ? !linked : highlightedGroup && highlightedGroup !== edge.group}
+									<path class="edge" class:membership={edge.kind === "membership"} class:linked class:muted={faded} style:--ink={edge.ink}
+										d={edge.path} marker-end={edge.kind === "reference" ? `url(#graph-arrow-${groupIndex.get(edge.group)})` : undefined} aria-hidden="true" />
+									{#if linked && !reduced && edge.kind === "reference" && edge.path}
+										<circle pointer-events="none" fill={edge.ink} r="2.25" aria-hidden="true">
+											<animateMotion path={edge.path} dur="1.65s" repeatCount="indefinite" />
+											<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.8;1" dur="1.65s" repeatCount="indefinite" />
+										</circle>
+									{/if}
+								{/each}
+							</g>
 							{#each positions.values() as node (node.id)}
-								<a class="node" data-node={node.id} class:current={active === node.id} class:adjacent={active && related.has(node.id)}
-									class:muted={active && !related.has(node.id)} href={node.url} aria-label={node.title}
+								{@const label = labels.get(node.id)}
+								{@const current = active === node.id}
+								{@const hub = node.kind === "series"}
+								{@const muted = active ? !related.has(node.id) : highlightedGroup && highlightedGroup !== node.group}
+								<a class="node" data-node={node.id} class:current class:hub class:adjacent={active && related.has(node.id)}
+									class:muted href={node.url} aria-label={node.title}
 									onpointerenter={() => active = node.id} onpointerleave={() => active = ""}
 									onfocus={() => active = node.id} onblur={() => active = ""} style:--ink={colors.get(node.group)}>
-									<title>{`${node.title} · ${i18n(I18nKey.graphConnections)} ${node.degree}`}</title>
 									<g transform={`translate(${node.x} ${node.y})`}>
 										<circle class="hit" r="24" />
+										<circle class="halo" r={node.ringRadius * 2.6} fill={`url(#graph-haze-${groupIndex.get(node.group)})`} />
 										<circle class="ring" r={node.ringRadius} />
-										{#if node.kind === "series"}
-											<path class="dot" d={`M0 ${-node.radius} ${node.radius} 0 0 ${node.radius} ${-node.radius} 0Z`} />
+										{#if hub}
+											<path class="diamond" d={`M0 ${-node.radius} ${node.radius} 0 0 ${node.radius} ${-node.radius} 0Z`} />
+											<path class="facet" d={`M0 ${-node.radius} ${node.radius} 0 0 ${node.radius}Z`} />
 										{:else}
-											<circle class="dot" r={node.radius} />
+											<circle class="dot" r={node.radius * .8} />
 										{/if}
-										<text class:series={node.kind === "series"} text-anchor="middle" aria-hidden="true">
-											{#each node.lines as line, index}
-												<tspan x="0" y={node.ringRadius + 18 + index * 19}>{line}</tspan>
-											{/each}
-										</text>
+										{#if !label || label.visible || current}
+											<text text-anchor="middle" aria-hidden="true"
+												transform={`translate(${label?.x ?? 0} ${label?.y ?? node.ringRadius+6}) scale(${labelScale})`}>
+												{#each node.lines as line, index}
+													<tspan x="0" y={14 + index * 19}>{line}</tspan>
+												{/each}
+											</text>
+										{/if}
 									</g>
 								</a>
 							{/each}
@@ -322,7 +426,14 @@ function keydown(event: KeyboardEvent) {
 		</div>
 		{#if ready && seed.size}
 			<div class="tools">
-				<p class="gesture-hint"><Icon icon="material-symbols:drag-pan-rounded" />{i18n(I18nKey.graphGestures)}</p>
+				{#if focused}
+					<p class="gesture-hint focus-detail" style:--ink={colors.get(focused.group)}>
+						<span class="swatch"></span><strong>{focused.title}</strong>
+						<span>{i18n(I18nKey.graphConnections)} {focused.degree}</span>
+					</p>
+				{:else}
+					<p class="gesture-hint"><Icon icon="material-symbols:drag-pan-rounded" />{i18n(I18nKey.graphGestures)}</p>
+				{/if}
 				<div class="zoom">
 					<button type="button" class="m3-state-layer" disabled={zoom <= minZoom} aria-label={i18n(I18nKey.graphZoomOut)} title={i18n(I18nKey.graphZoomOut)} onclick={() => gestures?.scaleTo(zoom / 1.25)}><Icon icon="material-symbols:remove-rounded" /></button>
 					<button type="button" class="scale m3-state-layer" title={i18n(I18nKey.graphReset)} aria-label={`${Math.round(zoom * 100)}% · ${i18n(I18nKey.graphReset)}`} onclick={resetView}>{Math.round(zoom * 100)}%</button>
@@ -362,7 +473,7 @@ function keydown(event: KeyboardEvent) {
 <style>
 .graph-card {
 	--field: var(--surface-container-lowest);
-	--edge-ink: color-mix(in oklab, var(--on-surface-variant) 80%, var(--field));
+	--edge-ink: var(--on-surface-variant);
 	--rule: color-mix(in oklab, var(--outline-variant) 80%, transparent);
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
@@ -375,8 +486,13 @@ function keydown(event: KeyboardEvent) {
 	color: var(--on-surface);
 	container-type: inline-size;
 }
-header { grid-area: headline; display: flex; align-items: baseline; gap: .4rem 1rem; flex-wrap: wrap; }
-h1 { margin: 0; font: var(--m3e-type-headline-medium); font-weight: 700; }
+header { grid-area: headline; display: flex; align-items: center; gap: .4rem 1rem; flex-wrap: wrap; }
+h1 {
+	display: flex; align-items: center; gap: .65rem; margin: 0;
+	font: var(--m3e-type-headline-medium); font-weight: 700;
+}
+h1 :global(svg) { color: var(--primary); width: 1em; height: 1em; }
+.counts { padding-top: .25rem; }
 .counts, .edge-key, .gesture-hint, .count {
 	font: var(--m3e-type-body-small);
 	font-variant-numeric: tabular-nums;
@@ -401,25 +517,31 @@ h1 { margin: 0; font: var(--m3e-type-headline-medium); font-weight: 700; }
 	grid-area: filters;
 	display: flex;
 	flex-wrap: wrap;
-	column-gap: clamp(.25rem, 1cqi, .8rem);
-	margin: .85rem -.55rem .65rem;
+	gap: .45rem;
+	margin: 1.2rem 0 1.05rem;
 }
 button, summary, a { -webkit-tap-highlight-color: transparent; }
 button, summary { cursor: pointer; }
 .group {
-	gap: .48rem; min-height: 40px;
-	padding: .4rem .55rem;
+	gap: .45rem; min-height: 36px;
+	padding: .4rem .68rem;
+	border: 1px solid color-mix(in oklab, var(--ink) 21%, transparent);
+	background: color-mix(in oklab, var(--ink) 6%, transparent);
 	border-radius: var(--shape-corner-m);
 	font: var(--m3e-type-label-large);
 	color: var(--on-surface);
 }
 .swatch {
-	flex: none; width: .72rem; height: .72rem;
+	flex: none; width: .5rem; height: .5rem;
 	border: 1.5px solid var(--ink); border-radius: 50%; background: var(--ink);
 }
-.group[aria-pressed=false] { color: var(--on-surface-variant); text-decoration: line-through; }
+.group .count { color: var(--ink); }
+.group[aria-pressed=false] {
+	color: var(--on-surface-variant); background: transparent; border-color: var(--rule);
+}
+.group[aria-pressed=false] .count { color: inherit; }
 .group[aria-pressed=false] .swatch { background: transparent; }
-.group:hover, .group:focus-visible { color: var(--ink); }
+.group:hover, .group:focus-visible { color: var(--ink); border-color: var(--ink); }
 .stage {
 	grid-area: stage; min-width: 0; overflow: hidden; background: var(--field);
 	border-radius: var(--shape-corner-m); border: 1px solid var(--rule);
@@ -427,45 +549,56 @@ button, summary { cursor: pointer; }
 .stage:fullscreen { display: flex; flex-direction: column; border: none; border-radius: 0; }
 .stage:fullscreen .map { flex: 1; min-height: 0; }
 .map {
-	height: 580px; overflow: hidden;
-	background-image: radial-gradient(color-mix(in oklab, var(--primary) 10%, transparent) .8px, transparent 1px);
-	background-position: center; background-size: 22px 22px;
+	height: clamp(560px, 71cqi, 690px); overflow: hidden;
+	background-image: radial-gradient(color-mix(in oklab, var(--primary) 7%, transparent) .7px, transparent .95px);
+	background-position: center; background-size: 28px 28px;
 }
 .viewport { overflow: hidden; height: 100%; }
 .drawing { display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .drawing:active, .drawing:active .node { cursor: grabbing; }
 .edge {
-	fill: none; stroke: color-mix(in oklab, var(--ink) 55%, var(--edge-ink));
-	stroke-width: 1.25; opacity: .56; pointer-events: none;
+	fill: none; stroke: color-mix(in oklab, var(--ink) 65%, var(--edge-ink));
+	stroke-width: 1.15; opacity: .48; pointer-events: none;
 }
-.edge.membership { stroke-dasharray: 3 5; stroke-linecap: round; stroke: var(--ink); opacity: .55; }
-.edge.muted { opacity: .11; }
-.edge.linked { stroke: var(--ink); stroke-width: 1.8; opacity: 1; }
+.edge.membership { stroke-dasharray: 2 5; stroke-linecap: round; stroke: var(--ink); opacity: .56; }
+.edge.muted { opacity: .065; }
+.edge.linked { stroke: var(--ink); stroke-width: 1.7; opacity: .94; }
 .node { cursor: pointer; }
 .hit { fill: transparent; }
-.dot { fill: var(--ink); stroke: var(--field); stroke-width: 1.5; }
+.halo { opacity: 0; pointer-events: none; }
+.node.hub .halo { opacity: .9; }
+.dot, .diamond { fill: var(--ink); }
+.facet { fill: var(--field); opacity: .3; }
 .ring {
-	fill: color-mix(in oklab, var(--ink) 13%, var(--field));
-	stroke: color-mix(in oklab, var(--ink) 38%, transparent);
-	stroke-width: 1;
+	fill: color-mix(in oklab, var(--ink) 9%, var(--field));
+	stroke: color-mix(in oklab, var(--ink) 52%, transparent);
+	stroke-width: 1; transform-origin: center; transform-box: fill-box;
 }
+.hub .ring { stroke-width: 1.2; stroke: var(--ink); }
 .node text {
-	fill: var(--on-surface); stroke: var(--field);
-	stroke-width: 5; stroke-linejoin: round; paint-order: stroke;
-	font: var(--m3e-type-body-medium); font-weight: 500;
+	fill: color-mix(in oklab, var(--on-surface) 88%, var(--field));
+	stroke: var(--field); stroke-width: 5; stroke-linejoin: round; paint-order: stroke;
+	font: var(--m3e-type-body-medium); font-size: 14px;
 }
-.node text.series, .node.current text { fill: var(--ink); font-weight: 700; }
-.node text.series { font-size: 1rem; }
-.node.muted { opacity: .32; }
+.hub text, .node.current text { fill: var(--ink); font-weight: 700; }
+.node.hub text { font-size: 16px; }
+.node.muted { opacity: .22; }
 .node.adjacent .ring { stroke: var(--ink); stroke-width: 1.5; }
-.node.current .ring, .node:focus-visible .ring { stroke: var(--ink); stroke-width: 2.5; }
+.node.current .ring, .node:focus-visible .ring {
+	stroke: var(--ink); stroke-width: 1.8;
+	transform: scale(1.2);
+}
+.node.current .halo { opacity: 1; }
 .node:focus-visible text { text-decoration: underline; text-underline-offset: .2em; }
 .tools {
 	min-height: 50px; padding: .2rem .5rem .2rem 1rem; gap: .5rem;
 	justify-content: space-between; border-top: 1px solid var(--rule);
 	background: var(--surface-container-low);
 }
-.gesture-hint { margin: 0; gap: .5rem; }
+.gesture-hint { min-width: 0; margin: 0; gap: .55rem; }
+.focus-detail { max-width: 100%; white-space: nowrap; }
+.focus-detail strong { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.focus-detail span { flex: none; }
 .gesture-hint :global(svg) { flex: none; width: 1.15rem; height: 1.15rem; }
 .zoom { flex: none; gap: .1rem; }
 .zoom button {
@@ -496,13 +629,15 @@ summary:hover, summary:hover :global(svg) { color: var(--primary); }
 .empty { display: grid; place-items: center; height: 100%; text-align: center; color: var(--on-surface-variant); }
 button:focus-visible, summary:focus-visible, .viewport:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) {
-	.node, .edge { transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard); }
+	.ring { transition: transform var(--m3e-duration-short) var(--m3e-easing-standard); }
+	.group { transition: color var(--m3e-duration-short), border-color var(--m3e-duration-short); }
+	.node, .edge, .halo { transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard); }
 	summary :global(svg:last-child) { transition: transform var(--m3e-duration-short) var(--m3e-easing-standard); }
 }
 @media (pointer: coarse) {
 	.zoom button, .group { min-width: 48px; min-height: 48px; }
 }
-@media (max-width: 700px) {
+@media (max-width: 700px), (min-width: 1024px) and (max-width: 1100px) {
 	.graph-card {
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-areas: "headline" "filters" "stage" "legend" "list";
@@ -513,18 +648,15 @@ button:focus-visible, summary:focus-visible, .viewport:focus-visible { outline: 
 	.directory { border-top: 1px solid var(--rule); margin-top: .9rem; }
 }
 @container (min-width: 570px) and (max-width: 750px) {
-	.filters { column-gap: 0; margin-inline: -.4rem; }
+	.filters { gap: .35rem; }
 	.group { font: var(--m3e-type-label-medium); padding-inline: .4rem; gap: .38rem; }
 }
 @container (max-width: 600px) {
 	h1 { font: var(--m3e-type-headline-small); font-weight: 700; }
-	.filters { margin-block: .5rem; }
+	.filters { margin-block: .85rem; gap: .35rem; }
 	.map { height: clamp(480px, 74svh, 620px); }
 	.tools { padding-inline: .45rem; }
-	/* The SVG scales its 500-unit viewBox down on phones. Compensate for
-	   that reduction within the 19-unit line pitch used by the layout. */
-	.node text { font-size: 1.08rem; }
-	.node text.series { font-size: 1.15rem; }
+	.group { font: var(--m3e-type-label-medium); gap: .35rem; }
 	.directory-row { grid-template-columns: 1fr; }
 }
 @container (max-width: 285px) {
@@ -533,7 +665,7 @@ button:focus-visible, summary:focus-visible, .viewport:focus-visible { outline: 
 }
 @container (max-width: 440px) {
 	.tools { flex-direction: column-reverse; gap: 0; padding: 0 .5rem .7rem; }
-	.gesture-hint { text-align: center; }
+	.gesture-hint { text-align: center; min-height: 1.35rem; }
 	.group { padding-inline: .43rem; }
 }
 </style>
