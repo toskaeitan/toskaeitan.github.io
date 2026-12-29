@@ -39,7 +39,15 @@ let simulation: ReturnType<typeof simulateGraph> | undefined;
 let bodies = new Map<string, PlotNode>();
 let live = $state.raw<Map<string, PlotNode>>();
 let reduced = $state(false);
-let active = $state("");
+let hovered = $state("");
+let pinned = $state("");
+const active = $derived(hovered || pinned);
+function clearPin() {
+	pinned = "";
+	const url = new URL(location.href);
+	url.searchParams.delete("focus");
+	history.replaceState(history.state, "", url);
+}
 let highlightedGroup = $state("");
 // Plan labels only on settled positions. While dragging, their offsets stay
 // attached to the nodes without a layout search on every animation frame.
@@ -212,6 +220,8 @@ $effect(() => {
 });
 
 onMount(() => {
+	const id = new URL(location.href).searchParams.get("focus");
+	if (id && nodes.some((n) => n.kind === "post" && n.id === id)) pinned = id;
 	canExpand = document.fullscreenEnabled;
 	function onFullscreen() {
 		expanded = document.fullscreenElement === stage;
@@ -289,7 +299,8 @@ function paintPositions() {
 	live = new Map([...bodies].map(([id, node]) => [id, { ...node }]));
 }
 function toggle(name: string) {
-	active = "";
+	hovered = "";
+	if (pinned && positions.get(pinned)?.group === name) clearPin();
 	highlightedGroup = "";
 	hidden = hidden.includes(name)
 		? hidden.filter((key) => key !== name)
@@ -307,6 +318,10 @@ function resetView() {
 function keydown(event: KeyboardEvent) {
 	if (event.ctrlKey || event.metaKey || event.altKey) return;
 	switch (event.key) {
+		case "Escape":
+			if (!pinned || expanded) return;
+			clearPin();
+			break;
 		case "+":
 		case "=":
 			gestures?.scaleTo(zoom * 1.25);
@@ -408,8 +423,8 @@ function keydown(event: KeyboardEvent) {
 								{@const muted = active ? !related.has(node.id) : highlightedGroup && highlightedGroup !== node.group}
 								<a class="node" data-node={node.id} class:current class:hub class:adjacent={active && related.has(node.id)}
 									class:muted href={node.url} aria-label={node.title}
-									onpointerenter={() => active = node.id} onpointerleave={() => active = ""}
-									onfocus={() => active = node.id} onblur={() => active = ""} style:--ink={colors.get(node.group)}>
+									onpointerenter={() => hovered = node.id} onpointerleave={() => hovered = ""}
+									onfocus={() => hovered = node.id} onblur={() => hovered = ""} style:--ink={colors.get(node.group)}>
 									<g transform={`translate(${node.x} ${node.y})`}>
 										<circle class="hit" r="24" />
 										<circle class="halo" r={node.ringRadius * 2.6} fill={`url(#graph-haze-${groupIndex.get(node.group)})`} />
@@ -442,6 +457,9 @@ function keydown(event: KeyboardEvent) {
 					<p class="gesture-hint focus-detail" style:--ink={colors.get(focused.group)}>
 						<span class="swatch"></span><strong>{focused.title}</strong>
 						<span>{i18n(I18nKey.graphConnections)} {focused.degree}</span>
+						{#if pinned}
+							<button type="button" class="unpin m3-state-layer" aria-label={i18n(I18nKey.clear)} onclick={clearPin}><Icon icon="material-symbols:close-rounded" /></button>
+						{/if}
 					</p>
 				{:else}
 					<p class="gesture-hint"><Icon icon="material-symbols:drag-pan-rounded" />{i18n(I18nKey.graphGestures)}</p>
@@ -607,6 +625,7 @@ button, summary { cursor: pointer; }
 	background: var(--surface-container-low);
 }
 .gesture-hint { min-width: 0; margin: 0; gap: .55rem; }
+.unpin { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; color: var(--primary); border-radius: var(--shape-corner-full); }
 .focus-detail { max-width: 100%; }
 .focus-detail strong { color: var(--ink); overflow-wrap: anywhere; }
 .focus-detail span { flex: none; }

@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { siteConfig } from "../../src/config/siteConfig.ts";
+import { fontLocales } from "../../src/i18n/font-locales.ts";
 import { animeConfig } from "../../src/config/animeConfig.ts";
 import { fontConfig } from "../../src/config/fontConfig.ts";
 import { musicConfig } from "../../src/config/musicConfig.ts";
@@ -62,12 +64,11 @@ export async function collectAllText() {
 		}
 	}
 
-	// 3. 收集 src/i18n/ 下全部 10 种语言词典
+	// 3. 收集站点语言与英文回退词典
 	if (fontConfig.subsetting?.includeI18n ?? true) {
-		const i18nFiles = await walkDirectory(join(projectRoot, "src/i18n"), [
-			".ts",
-			".js",
-		]);
+		const i18nFiles = fontLocales(siteConfig.lang).map((locale) =>
+			join(projectRoot, "src/i18n/languages", locale + ".ts"),
+		);
 		for (const file of i18nFiles) {
 			const text = await readFile(file, "utf8");
 			for (const ch of text) {

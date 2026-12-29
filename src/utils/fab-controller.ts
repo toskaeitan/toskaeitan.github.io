@@ -2,12 +2,14 @@
  * Shirone FAB 运行时控制器
  * 负责：滚动监测、Swup 导航同步、TOC 弹窗开闭与焦点捕获、页面过滤协同。
  */
+
 import {
 	fadeOutThenHide,
 	flipFromRect,
 	prefersReducedMotion,
 	revealIn,
 } from "@utils/motion";
+import { lockPageScroll } from "./scroll-lock";
 
 interface FabControllerState {
 	tocOpen: boolean;
@@ -21,6 +23,7 @@ class FabController {
 	};
 
 	private bound = false;
+	private releaseToc?: () => void;
 	private previousFocus: HTMLElement | null = null;
 	private animateVisibility = false;
 	private visibilityGeneration = 0;
@@ -214,7 +217,10 @@ class FabController {
 							headingEl.getBoundingClientRect().top + window.scrollY - 80,
 						);
 						history.pushState(history.state, "", hash);
-						window.scrollTo({ top: offsetTop, behavior: "smooth" });
+						window.scrollTo({
+							top: offsetTop,
+							behavior: prefersReducedMotion() ? "instant" : "smooth",
+						});
 					}
 				}
 				if (panel?.dataset.tocCloseOnSelect !== "false") {
@@ -229,6 +235,7 @@ class FabController {
 	}
 
 	public openToc(): void {
+		if (this.state.tocOpen) return;
 		// 打开前总是从侧栏源（#toc nav.m3-blog-toc）刷新目录内容：
 		// 加密文章解锁后侧栏 TOC 由 post-decryption 客户端重建，
 		// 悬浮面板需还原实时状态而非残留 SSR 空态。
@@ -246,12 +253,21 @@ class FabController {
 		document
 			.querySelector("#fab-toc-btn button")
 			?.setAttribute("aria-expanded", "true");
-		panel.focus();
+		this.releaseToc = lockPageScroll();
+		panel.focus({ preventScroll: true });
+		const current = panel.querySelector<HTMLElement>(
+			".m3-blog-toc__item--active",
+		);
+		const scroller = document.getElementById("floating-toc-scroll-content");
+		if (current && scroller)
+			scroller.scrollTop = current.offsetTop - scroller.clientHeight / 2;
 	}
 
 	public closeToc(): void {
 		const panel = document.getElementById("floating-toc-panel");
 		this.state.tocOpen = false;
+		this.releaseToc?.();
+		this.releaseToc = undefined;
 		if (panel) {
 			panel.classList.remove("is-open");
 			panel.setAttribute("aria-hidden", "true");
@@ -259,7 +275,8 @@ class FabController {
 		document
 			.querySelector("#fab-toc-btn button")
 			?.setAttribute("aria-expanded", "false");
-		if (this.previousFocus?.isConnected) this.previousFocus.focus();
+		if (this.previousFocus?.isConnected)
+			this.previousFocus.focus({ preventScroll: true });
 		this.previousFocus = null;
 	}
 

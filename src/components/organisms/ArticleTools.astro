@@ -1,0 +1,46 @@
+---
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+interface Props { math: boolean; postId: string }
+const { math, postId } = Astro.props;
+---
+<reading-marker data-post={postId} data-pagefind-ignore hidden>
+	<button type="button" data-resume class="m3-state-layer">
+		<Icon icon="material-symbols:bookmark-outline-rounded" />
+		{i18n(I18nKey.resumePost)}
+		<span data-progress></span>
+	</button>
+	<button type="button" aria-label={i18n(I18nKey.clear)} class="m3-state-layer" data-dismiss>
+		<Icon icon="material-symbols:close-rounded" />
+	</button>
+</reading-marker>
+{math && (
+	<template id="formula-tools">
+		<button class="math-copy m3-state-layer" type="button" aria-label={i18n(I18nKey.copyFormula)} title={i18n(I18nKey.copyFormula)} data-pagefind-ignore>
+			<Icon icon="material-symbols:content-copy-outline-rounded" />
+		</button>
+		<dialog class="math-view" aria-label={i18n(I18nKey.viewFormula)}>
+			<div class="math-sheet">
+				<header>
+					<button type="button" data-minus aria-label={i18n(I18nKey.graphZoomOut)}><Icon icon="material-symbols:remove-rounded" /></button>
+					<output>150%</output>
+					<button type="button" data-plus aria-label={i18n(I18nKey.graphZoomIn)}><Icon icon="material-symbols:add-rounded" /></button>
+					<button type="button" data-copy>{i18n(I18nKey.copyFormula)}</button>
+					<button type="button" data-close aria-label={i18n(I18nKey.close)}><Icon icon="material-symbols:close-rounded" /></button>
+				</header>
+				<div class="math-canvas" tabindex="0" role="region" aria-label={i18n(I18nKey.formulaScrollable)}></div>
+				<textarea readonly hidden aria-label={i18n(I18nKey.copyFormula)}></textarea>
+			</div>
+		</dialog>
+	</template>
+)}
+<script>
+	import { registerReadingMarker } from "@utils/reading-marker";
+	registerReadingMarker();
+</script>
+<style>
+	reading-marker:not([hidden]){display:flex;align-items:center;gap:var(--m3e-space-1);margin-block:0 var(--m3e-space-4);width:fit-content;background:var(--surface-container-high);border-radius:var(--shape-corner-full)}
+	reading-marker button{display:flex;align-items:center;gap:var(--m3e-space-2);min-height:2.75rem;padding-inline:var(--m3e-space-3);color:var(--primary);font:var(--m3e-type-label-large);border-radius:inherit;cursor:pointer}
+	reading-marker span, reading-marker [data-dismiss]{color:var(--on-surface-variant)}
+</style>

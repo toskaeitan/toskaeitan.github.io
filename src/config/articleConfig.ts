@@ -32,8 +32,8 @@ export const articleConfig: ArticleConfig = withUserConfig("article", {
 			count: 3,
 		},
 		random: {
-			// 按当前文章标识稳定抽样；同一构建中的结果不会随刷新变化。
-			enable: true,
+			// 文章页优先展示站内引用关系。
+			enable: false,
 			count: 2,
 		},
 	},

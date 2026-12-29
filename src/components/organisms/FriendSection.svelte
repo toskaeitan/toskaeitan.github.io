@@ -26,10 +26,6 @@ let query = $state("");
 let selectedTag = $state("");
 let initialized = $state(false);
 let view = $state("list");
-/** 标签筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表揭幕（与动态页同语言） */
-type FilterPhase = "idle" | "loading" | "out";
-let phase = $state<FilterPhase>("idle");
-let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
 const tagItems = $derived(
 	Array.from(new Set(friends.flatMap((friend) => friend.tags)))
@@ -63,15 +59,6 @@ function countLabel(count: number) {
 	return `${count} ${i18n(count === 1 ? I18nKey.friendsCount : I18nKey.friendsCounts)}`;
 }
 
-/** 标签筛选：指示器展示 → 淡出 → 列表重新揭幕（与动态页同语言） */
-function onTagChange() {
-	phaseTimers.forEach(clearTimeout);
-	phase = "loading";
-	phaseTimers = [
-		setTimeout(() => (phase = "out"), 300),
-		setTimeout(() => (phase = "idle"), 300 + 150),
-	];
-}
 
 // 筛选状态同步到 URL（?q= / ?tag=），刷新/分享/回退保留
 $effect(() => {
@@ -111,7 +98,6 @@ onMount(() => {
 	if (friendsConfig.feed) document.addEventListener("swup:link:self", syncFromUrl);
 	return () => {
 		document.removeEventListener("swup:link:self", syncFromUrl);
-		phaseTimers.forEach(clearTimeout);
 	};
 });
 </script>
@@ -169,7 +155,6 @@ onMount(() => {
 								items={tagItems}
 								variant="filter"
 								bind:value={selectedTag}
-								onchange={onTagChange}
 							/>
 						</div>
 					{/if}
@@ -177,15 +162,7 @@ onMount(() => {
 				</div>
 			{/if}
 
-			{#if phase !== "idle"}
-				<!-- 标签筛选过渡：contained 指示器展示后淡出，再由列表揭幕（与动态页同语言） -->
-				<div
-					class="friend-section__loading"
-					class:friend-section__loading--out={phase === "out"}
-				>
-					<LoadingIndicator contained size={64} />
-				</div>
-			{:else if filtered.length > 0}
+			{#if filtered.length > 0}
 				{#key `${query}|${selectedTag}`}
 					<div class="friend-section__list">
 						{#each filtered as friend (friend.id)}
@@ -280,16 +257,6 @@ onMount(() => {
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-small)
 
-	/* 标签筛选过渡：区块位置的大号 contained LoadingIndicator（out = 淡出退场，与动态页同语言） */
-	&__loading
-		display: flex
-		align-items: center
-		justify-content: center
-		min-height: 11rem
-		padding-top: 1.5rem
-
-		&--out
-			animation: friend-loading-out var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate) both
 
 	&__list
 		display: grid
@@ -329,12 +296,4 @@ onMount(() => {
 		opacity: 1
 		transform: translateY(0)
 
-/* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
-@keyframes friend-loading-out
-	from
-		opacity: 1
-		transform: none
-	to
-		opacity: 0
-		transform: scale(0.96)
 </style>

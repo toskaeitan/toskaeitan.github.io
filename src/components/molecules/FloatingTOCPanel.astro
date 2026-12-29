@@ -144,8 +144,8 @@ const tocHeadings = headings.map((h) => ({
 	display: inline-flex
 	align-items: center
 	justify-content: center
-	width: 2rem
-	height: 2rem
+	width: 48px
+	height: 48px
 	border-radius: var(--shape-corner-full)
 	border: none
 	background: transparent
@@ -153,4 +153,12 @@ const tocHeadings = headings.map((h) => ({
 	cursor: pointer
 	--m3e-state-color: var(--on-surface)
 	transition: background-color var(--m3e-duration-short)
+
+#floating-toc-tree :global(.m3-blog-toc__item)
+	min-height: 48px
+	padding-inline: var(--m3e-space-3)
+
+#floating-toc-tree :global(.m3-blog-toc__text)
+	font: var(--m3e-type-body-medium)
+
 </style>

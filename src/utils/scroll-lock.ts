@@ -19,13 +19,24 @@
 
 export type ScrollLockRelease = () => void;
 
-/**
- * 锁定页面滚动，返回解锁函数（幂等）。
- *
- * 只改内联样式，不引入持久状态：多次调用会以最后一次的原始值为基准，
- * 解锁函数只还原自己写入的内容。
- */
+// 目录与弹窗可能交叠，最后一个关闭时再恢复原始样式。
+let depth = 0;
+let restore: ScrollLockRelease | undefined;
 export function lockPageScroll(): ScrollLockRelease {
+	if (depth === 0) restore = applyLock();
+	depth++;
+	let released = false;
+	return () => {
+		if (released) return;
+		released = true;
+		if (--depth === 0) {
+			restore?.();
+			restore = undefined;
+		}
+	};
+}
+
+function applyLock(): ScrollLockRelease {
 	const body = document.body;
 	const previousOverflow = body.style.overflow;
 	const previousPaddingInlineEnd = body.style.paddingInlineEnd;
@@ -41,10 +52,7 @@ export function lockPageScroll(): ScrollLockRelease {
 		body.style.paddingInlineEnd = `${currentPadding + growth}px`;
 	}
 
-	let released = false;
 	return () => {
-		if (released) return;
-		released = true;
 		body.style.overflow = previousOverflow;
 		body.style.paddingInlineEnd = previousPaddingInlineEnd;
 	};

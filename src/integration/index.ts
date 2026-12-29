@@ -269,6 +269,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 					registryRef,
 				);
 				const siteConfig = siteModule.siteConfig as {
+					lang?: string;
 					site?: string;
 					base?: string;
 				};
@@ -326,6 +327,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 						// charset scan; `fonts.ts` additionally requires
 						// `fontConfig.subsetting.enable`, so both must hold.
 						subset: options.fonts?.subset ?? command === "build",
+						lang: siteConfig?.lang,
 						extraCharacters: options.fonts?.extraCharacters ?? "",
 					},
 					{

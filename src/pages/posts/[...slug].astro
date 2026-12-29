@@ -10,10 +10,12 @@ import LastUpdatedNotice from "@components/molecules/LastUpdatedNotice.astro";
 import License from "@components/molecules/License.astro";
 import PostMetadata from "@components/molecules/PostMeta.astro";
 import SeriesCard from "@components/molecules/SeriesCard.astro";
+import ArticleTools from "@components/organisms/ArticleTools.astro";
 import ArticleDiscovery from "@components/organisms/ArticleDiscovery.astro";
 import ArticleShare from "@components/organisms/ArticleShare.svelte";
 import CommentSection from "@components/organisms/comment/CommentSection.astro";
 import EncryptedContent from "@components/organisms/EncryptedContent.astro";
+import { getPublishedPostGraph } from "@utils/post-graph";
 import PostBacklinks from "@components/organisms/PostBacklinks.astro";
 import UmamiStats from "@components/organisms/UmamiStats.astro";
 import I18nKey from "@i18n/i18nKey";
@@ -154,6 +156,9 @@ const seriesCardVisible =
 	seriesConfig.enable &&
 	series !== null &&
 	!(isEncrypted && entry.data.hideHomeContent);
+const graph = articleConfig.graph?.enable && !entry.data.draft && !isEncrypted && !entry.data.encrypted
+	? await getPublishedPostGraph(Astro.site ?? Astro.url)
+	: null;
 const scope = `post:${entry.id}`;
 
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
@@ -269,6 +274,11 @@ const jsonLd = {
 				</div>
 			</div>
 
+			{!(isEncrypted && entry.data.hideHomeContent) && (
+				<span hidden data-pagefind-meta="category[data-category], tags[data-tags], series[data-series]"
+					data-category={entry.data.category || series?.defaultCategory || ""}
+					data-tags={entry.data.tags.join(" · ")} data-series={series?.title ?? ""} />
+			)}
 			<!-- metadata -->
 			<div class="onload-animation">
 				{isEncrypted && entry.data.hideHomeContent ? (
@@ -286,6 +296,7 @@ const jsonLd = {
 						category={entry.data.category}
 					></PostMetadata>
 				)}
+				{!isEncrypted && <ArticleTools math={hasMath} postId={entry.id} />}
 				{seriesCardVisible && seriesCardAtTop && series && (
 					<SeriesCard context={series} class="mb-5 onload-animation" />
 				)}
@@ -330,8 +341,8 @@ const jsonLd = {
 				<SeriesCard context={series} class="mb-6 onload-animation" />
 			)}
 
-			{articleConfig.graph?.enable && !entry.data.draft && !isEncrypted && !entry.data.encrypted && (
-				<PostBacklinks postId={entry.id} />
+			{graph && (
+				<PostBacklinks postId={entry.id} {graph} />
 			)}
 
 			{postLicense.enable && <License title={entry.data.title} slug={entry.id} pubDate={entry.data.published} license={postLicense} class="mb-6 rounded-xl license-container onload-animation"></License>}
@@ -353,6 +364,7 @@ const jsonLd = {
 			)}
 
 			<ArticleDiscovery
+				{graph} postId={entry.id} series={seriesCardVisible ? series : null}
 				related={discovery.related}
 				random={discovery.random}
 				class="onload-animation"

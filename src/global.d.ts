@@ -35,6 +35,9 @@ interface SearchResult {
 	url: string;
 	meta: {
 		title: string;
+		series?: string;
+		category?: string;
+		tags?: string;
 	};
 	excerpt: string;
 	content?: string;
@@ -54,5 +57,5 @@ interface SearchResult {
 	locations?: number[];
 	raw_content?: string;
 	raw_url?: string;
-	sub_results?: SearchResult[];
+	sub_results?: { title: string; url: string; excerpt: string }[];
 }

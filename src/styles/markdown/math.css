@@ -13,3 +13,100 @@
 	width: max-content;
 	min-width: 100%;
 }
+
+.custom-md .math-row {
+	display:block;
+	position:relative;
+	margin:var(--m3e-space-4) 0;
+}
+.custom-md .math-row .katex-display {
+	margin:0;
+	cursor:zoom-in;
+	scrollbar-color:var(--outline) transparent;
+}
+.math-row::before, .math-row::after {
+	position:absolute;
+	inset-block:12%;
+	width:1.8rem;
+	pointer-events:none;
+	z-index:1;
+}
+.math-row.more-left::before, .math-row.more-right::after {
+	content:"";
+	background:linear-gradient(to left,var(--card-bg),transparent);
+	border-inline-end:2px solid var(--primary);
+}
+.math-row.more-left::before {left:0;transform:rotate(180deg)}
+.math-row.more-right::after {right:0}
+.math-copy, .math-view button {
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	cursor:pointer;
+	background:transparent;
+	border-radius:var(--shape-corner-full);
+	color:var(--on-surface-variant);
+	min-width:42px;
+	min-height:42px;
+}
+.math-copy {
+	position:absolute;
+	top:50%;
+	transform:translateY(-50%);
+	right:0;
+	font-size:1rem;
+	opacity:0;
+	z-index:2;
+	transition:opacity var(--m3e-duration-short) var(--m3e-easing-standard);
+}
+.math-row.tight .math-copy {
+	top:0;
+	transform:translateY(-58%);
+	background:var(--surface-container-high);
+	min-width:32px;
+	min-height:32px;
+}
+.math-row:hover .math-copy,.math-row:focus-within .math-copy {opacity:1}
+.math-copy:hover,.math-view button:hover {color:var(--primary);background:var(--surface-container-highest)}
+@media (hover:none) {
+	.math-row .math-copy {display:none}
+}
+.math-notice:not(:empty){
+	position:absolute;
+	z-index:3;
+	right:0;
+	bottom:100%;
+	background:var(--primary);
+	color:var(--on-primary);
+	padding:var(--m3e-space-1) var(--m3e-space-3);
+	border-radius:var(--shape-corner-m);
+	font:var(--m3e-type-label-large);
+}
+.math-view {
+	color:var(--on-surface);
+	background:var(--surface-container);
+	border:1px solid var(--outline-variant);
+	border-radius:var(--shape-corner-xl);
+	box-shadow:var(--m3e-elevation-3);
+	inset:0;
+	margin:auto;
+	width:fit-content;
+	max-height:90dvh;
+	max-width:94vw;
+	padding:0;
+}
+.math-view::backdrop {background:color-mix(in oklab,var(--mc-scrim,var(--mc-shadow)) 60%,transparent)}
+.math-sheet {min-width:min(31rem, 93vw)}
+.math-view header {display:flex;align-items:center;padding:var(--m3e-space-2);border-bottom:1px solid var(--outline-variant);font:var(--m3e-type-label-large)}
+.math-view output {min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.math-view [data-copy] {padding-inline:var(--m3e-space-2);color:var(--primary);margin-left:auto}
+.math-view button:disabled {opacity:.45;cursor:default}
+.math-canvas {overflow:auto;max-height:62dvh;overscroll-behavior:contain;scrollbar-color:var(--outline) transparent}
+.math-canvas > .katex {
+	display:block;
+	width:max-content;
+	min-width:100%;
+	padding:var(--m3e-space-8) var(--m3e-space-5);
+	text-align:center;
+}
+.math-view textarea {width:100%;padding:var(--m3e-space-3);color:var(--on-surface);font:var(--m3e-type-body-medium)}

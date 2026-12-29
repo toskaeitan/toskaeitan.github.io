@@ -5,15 +5,28 @@ import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import type { PostForList } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import type { PostGraph } from "@utils/post-graph";
+import type { SeriesPostContext } from "@utils/series-utils";
 import { getPostUrlBySlug } from "@utils/url-utils";
 
 interface Props {
+	graph?: PostGraph | null;
+	postId?: string;
+	series?: SeriesPostContext | null;
 	related: PostForList[];
 	random: PostForList[];
 	class?: string;
 }
 
-const { related, random, class: className } = Astro.props;
+const { related: candidates, random, class: className, graph, postId, series } = Astro.props;
+// Don't recommend posts that are already listed in the series or references.
+const shown = new Set([series?.prev?.slug, series?.next?.slug]);
+for (const edge of graph?.edges ?? []) {
+	if (edge.kind !== "reference") continue;
+	if (edge.source === "post:" + postId) shown.add(edge.target.slice(5));
+	if (edge.target === "post:" + postId) shown.add(edge.source.slice(5));
+}
+const related = candidates.filter(({ slug }) => !shown.has(slug));
 const hasRelated = related.length > 0;
 const hasRandom = random.length > 0;
 ---

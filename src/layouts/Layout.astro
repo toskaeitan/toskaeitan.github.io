@@ -301,21 +301,6 @@ import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import { WALLPAPER_MODE_CHANGE_EVENT, BANNER_HEIGHT, BANNER_HEIGHT_EXTEND } from "../constants/constants";
 import { copyPageLink } from "../utils/copy-page-link";
 
-function setClickOutsideToClose(panel: string, ignores: string[]) {
-	document.addEventListener('click', event => {
-		const panelDom = document.getElementById(panel);
-		const target = event.target;
-		if (!(target instanceof Node)) return;
-		for (const ignore of ignores) {
-			const element = document.getElementById(ignore);
-			if (element === target || element?.contains(target)) return;
-		}
-		if (panelDom) panelDom.classList.add('float-panel-closed');
-	});
-}
-
-setClickOutsideToClose('search-panel', ['search-panel', 'search-bar', 'search-switch']);
-
 function loadTheme() { setTheme(getStoredTheme()); }
 function loadHue() { setHue(getHue()); }
 
