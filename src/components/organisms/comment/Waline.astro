@@ -1256,5 +1256,14 @@ const walineStyles = await new Promise<string>((resolve, reject) => {
 		background: var(--primary-container);
 		color: var(--on-primary-container);
 	}
+	.shirone-waline-wrapper :global([data-auto-formula="block"]) {
+		display: block;
+		max-inline-size: 100%;
+		overflow-x: auto;
+		font-size: 1.125em;
+	}
+	.shirone-waline-wrapper :global([data-auto-formula="inline"] math) {
+		margin-inline: 0.12em;
+	}
 	.shirone-waline-wrapper :global(math[display="block"]) { overflow-x: auto; padding-block: .4em; }
 </style>

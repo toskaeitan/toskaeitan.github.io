@@ -5,6 +5,8 @@ import { loadScriptOnce } from "./script-loader";
 import type { attachEmojiInput } from "./waline-emoji";
 import { editActions, storeReceipt } from "./waline-guest-edit";
 
+import { commentMath } from "./waline-math";
+
 interface WalineInstance {
 	destroy: () => void;
 }
@@ -358,7 +360,11 @@ class ShironeWaline extends HTMLElement {
 		}
 	}
 
-	private setupControls(container: HTMLElement, serverURL: string): void {
+	private setupControls(
+		container: HTMLElement,
+		serverURL: string,
+		math?: ReturnType<typeof commentMath>,
+	): void {
 		const syncEdits =
 			this.hasAttribute("data-compact") && this.request
 				? editActions(this, container, serverURL, this.request.signal, () => {
@@ -535,6 +541,7 @@ class ShironeWaline extends HTMLElement {
 			}
 			if (this.hasAttribute("data-compact")) decorateVisitors(container);
 			syncEdits?.();
+			math?.(container);
 			this.enhanceComposer(container);
 			this.attachInputs(container);
 		};
@@ -625,8 +632,10 @@ class ShironeWaline extends HTMLElement {
 		]);
 		try {
 			const options = JSON.parse(walineOptions);
+			let math: ReturnType<typeof commentMath> | undefined;
 			if (options.texRenderer === true) {
 				const { default: katex } = await import("katex");
+				if (this.hasAttribute("data-compact")) math = commentMath(katex.render);
 				options.texRenderer = (displayMode: boolean, tex: string) =>
 					katex.renderToString(tex, {
 						displayMode,
@@ -655,7 +664,7 @@ class ShironeWaline extends HTMLElement {
 				emoji: emoji.option,
 				el: container,
 			});
-			this.setupControls(container, options.serverURL);
+			this.setupControls(container, options.serverURL, math);
 			this.setState("ready");
 		} catch (error) {
 			if (!this.isConnected || generation !== this.generation) return;
