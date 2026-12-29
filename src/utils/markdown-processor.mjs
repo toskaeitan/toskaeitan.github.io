@@ -1,8 +1,8 @@
 import { unified } from "@astrojs/markdown-remark";
-import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
+import remarkBreaks from "remark-breaks";
 import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
@@ -145,29 +145,6 @@ export const siteRehypePlugins = [
 			},
 		},
 	],
-	[
-		rehypeAutolinkHeadings,
-		{
-			behavior: "append",
-			properties: {
-				className: ["anchor"],
-			},
-			content: {
-				type: "element",
-				tagName: "span",
-				properties: {
-					className: ["anchor-icon"],
-					"data-pagefind-ignore": true,
-				},
-				children: [
-					{
-						type: "text",
-						value: "#",
-					},
-				],
-			},
-		},
-	],
 	// 图片通用增强（w-N% 宽度 / 标题图注 / 惰性加载）：殿后执行，
 	// 确保 :::grid 等组件已渲染出跳过类名
 	[
@@ -188,5 +165,12 @@ export const siteRehypePlugins = [
  */
 export const siteMarkdownProcessor = unified({
 	remarkPlugins: siteRemarkPlugins,
+	rehypePlugins: siteRehypePlugins,
+});
+
+// Match the editor's single-return line breaks in short notes. Keep articles'
+// Markdown soft wraps and the shared math, code and heading-ID handling.
+export const momentMarkdownProcessor = unified({
+	remarkPlugins: [...siteRemarkPlugins, remarkBreaks],
 	rehypePlugins: siteRehypePlugins,
 });

@@ -7,27 +7,6 @@
     @apply text-3xl;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    .anchor {
-      @apply transition -m-0.5 ml-[0.2ch] p-0.5 select-none opacity-0 no-underline;
-
-      .anchor-icon {
-        @apply mx-[0.45ch];
-      }
-    }
-
-    &:hover {
-      .anchor {
-        @apply opacity-100;
-      }
-    }
-  }
-
   a:not(.no-styling) {
     @apply relative bg-none transition rounded-md font-medium text-[var(--primary)]
         underline decoration-[var(--link-underline)] decoration-1 decoration-dashed underline-offset-4;

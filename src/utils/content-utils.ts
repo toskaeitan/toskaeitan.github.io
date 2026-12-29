@@ -5,7 +5,7 @@ import {
 	comparePublicationEntries,
 	validatePublicationMetadata,
 } from "@utils/content-date";
-import { siteMarkdownProcessor } from "@utils/markdown-processor";
+import { momentMarkdownProcessor } from "@utils/markdown-processor";
 import { initPostIdMap } from "@utils/permalink-utils";
 import {
 	findUnknownSeriesSlugs,
@@ -210,7 +210,7 @@ export type MomentItem = {
 
 /** 渲染器按需创建并缓存（插件加载较重，全构建期只跑一次） */
 let momentsRendererPromise: ReturnType<
-	typeof siteMarkdownProcessor.createRenderer
+	typeof momentMarkdownProcessor.createRenderer
 > | null = null;
 
 const MOMENT_THUMBNAIL_WIDTHS = [192, 384, 640] as const;
@@ -251,7 +251,7 @@ export async function getSortedMoments(): Promise<MomentItem[]> {
 
 	const sorted = entries.sort(comparePublicationEntries);
 
-	momentsRendererPromise ??= siteMarkdownProcessor.createRenderer({});
+	momentsRendererPromise ??= momentMarkdownProcessor.createRenderer({});
 	const renderer = await momentsRendererPromise;
 
 	return Promise.all(

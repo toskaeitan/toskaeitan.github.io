@@ -25,3 +25,5 @@ export declare const siteMarkdownProcessor: {
 		shared?: Record<string, unknown>,
 	): Promise<SiteMarkdownRenderer>;
 };
+
+export declare const momentMarkdownProcessor: typeof siteMarkdownProcessor;
