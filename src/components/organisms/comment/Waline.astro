@@ -1167,6 +1167,18 @@ const walineStyles = await new Promise<string>((resolve, reject) => {
 		<span>{i18n(I18nKey.commentsLoading)}</span>
 	</div>
 	<div class="waline-container" data-waline hidden></div>
+	{config.login === "disable" && <dialog class="visitor-edit" aria-label={i18n(I18nKey.commentEdit)}
+		data-error={i18n(I18nKey.commentEditFailed)} data-until={i18n(I18nKey.commentUntil)}
+		data-waiting={i18n(I18nKey.commentPending)} data-saved={i18n(I18nKey.commentSaved)}>
+		<strong>{i18n(I18nKey.commentEdit)}</strong>
+		<p class="deadline"></p>
+		<textarea rows="5" required maxlength="3000" aria-label={i18n(I18nKey.commentsEditor)}></textarea>
+		<p role="status"></p>
+		<footer>
+			<button type="button" class="dismiss">{i18n(I18nKey.cancel)}</button>
+			<button type="button" class="save">{i18n(I18nKey.commentSave)}</button>
+		</footer>
+	</dialog>}
 	<div class="waline-error" hidden>
 		<p role="alert">{i18n(I18nKey.commentsLoadFailed)}</p>
 		<Button class="waline-retry" variant="tonal" label={i18n(I18nKey.retry)} />
@@ -1184,6 +1196,55 @@ const walineStyles = await new Promise<string>((resolve, reject) => {
 
 <style>
 	.waline-local { color: var(--primary); font: var(--m3e-type-label-large); margin-block: var(--m3e-space-3); }
+	/* Solid, muted avatar surfaces keep the initial distinct in both themes. */
+	.shirone-waline-wrapper[data-compact] :global(.wl-user[data-initial] > .wl-user-avatar) {
+		display: none;
+	}
+	.shirone-waline-wrapper[data-compact] :global(.wl-user[data-initial])::before {
+		content: attr(data-initial);
+		display: grid;
+		place-items: center;
+		inline-size: var(--avatar-size);
+		block-size: var(--avatar-size);
+		overflow: hidden;
+		box-sizing: border-box;
+		border-radius: var(--waline-avatar-radius);
+		font: 600 calc(var(--avatar-size) * .48)/1 Georgia, "Songti SC", serif;
+		color: oklch(0.99 0.005 160);
+		background: oklch(0.535 0.066 var(--visitor-hue));
+	}
+	.shirone-waline-wrapper :global(button.visitor-pencil) {
+		width: auto;
+		color: var(--primary);
+		font: var(--m3e-type-label-medium);
+		padding-inline: var(--m3e-space-2);
+		border-radius: var(--shape-corner-full);
+	}
+	.visitor-edit {
+		margin: auto;
+		width: min(32rem, 92vw);
+		padding: var(--m3e-space-6);
+		border-radius: var(--shape-corner-l);
+		border: 1px solid var(--outline-variant);
+		background: var(--surface-container);
+		color: var(--on-surface);
+	}
+	.visitor-edit::backdrop { background: color-mix(in srgb, var(--scrim, black) 50%, transparent); }
+	.visitor-edit strong { font: var(--m3e-type-title-large); }
+	.visitor-edit p { font: var(--m3e-type-body-medium); color: var(--on-surface-variant); margin-block: var(--m3e-space-3); }
+	.visitor-edit textarea {
+		width: 100%;
+		padding: var(--m3e-space-3);
+		color: inherit;
+		background: var(--surface-container-low);
+		border: 1px solid var(--outline-variant);
+		border-radius: var(--shape-corner-m);
+		resize: vertical;
+	}
+	.visitor-edit footer { display: flex; gap: var(--m3e-space-2); justify-content: end; }
+	.visitor-edit button { padding: var(--m3e-space-2) var(--m3e-space-4); border-radius: var(--shape-corner-m); cursor: pointer; }
+	.visitor-edit .save { background: var(--primary); color: var(--on-primary); }
+	.visitor-edit button:disabled { opacity: .55; cursor: default; }
 	/* Only Waline's authenticated admin icon authorizes this badge. */
 	.shirone-waline-wrapper :global(.wl-head > .wl-badge) { display: none; }
 	.shirone-waline-wrapper :global(.wl-card-item:has(> .wl-user .administrator-icon) > .wl-card > .wl-head > .wl-nick)::after {

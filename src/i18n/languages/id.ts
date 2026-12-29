@@ -60,6 +60,13 @@ export const id: Translation = {
 	[Key.commentPrompt]: "Bagikan pendapatmu…",
 	[Key.guestbookPrompt]: "Tinggalkan pesan untuk saya…",
 	[Key.guestbookOwner]: "Pemilik blog",
+	[Key.commentEdit]: "Edit",
+	[Key.commentSave]: "Simpan perubahan",
+	[Key.commentUntil]: "Bisa diedit di peramban ini hingga {time}.",
+	[Key.commentEditFailed]:
+		"Tidak dapat mengedit. Periksa koneksi atau buka kembali editor.",
+	[Key.commentPending]: "Perubahan menunggu peninjauan.",
+	[Key.commentSaved]: "Tersimpan. Muat ulang untuk melihat perubahan.",
 	[Key.friendFeed]: "Tulisan baru",
 	[Key.feedEmpty]: "Belum ada tulisan",
 	[Key.feedError]: "Gagal memuat tulisan",

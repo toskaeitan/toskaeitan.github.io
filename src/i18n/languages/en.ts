@@ -61,6 +61,13 @@ export const en: Translation = {
 	[Key.commentPrompt]: "Share your thoughts…",
 	[Key.guestbookPrompt]: "Leave me a message…",
 	[Key.guestbookOwner]: "Blog owner",
+	[Key.commentEdit]: "Edit",
+	[Key.commentSave]: "Save changes",
+	[Key.commentUntil]: "Editable in this browser until {time}.",
+	[Key.commentEditFailed]:
+		"Unable to edit. Check your connection or reopen the editor.",
+	[Key.commentPending]: "Changes submitted for review.",
+	[Key.commentSaved]: "Saved. Refresh to view changes.",
 	[Key.friendFeed]: "Latest posts",
 	[Key.feedEmpty]: "No posts yet",
 	[Key.feedError]: "Could not load posts",

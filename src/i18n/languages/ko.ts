@@ -60,6 +60,13 @@ export const ko: Translation = {
 	[Key.commentPrompt]: "생각을 나눠 주세요…",
 	[Key.guestbookPrompt]: "메시지를 남겨 주세요…",
 	[Key.guestbookOwner]: "블로그 주인",
+	[Key.commentEdit]: "수정",
+	[Key.commentSave]: "변경 사항 저장",
+	[Key.commentUntil]: "이 브라우저에서 {time}까지 수정할 수 있습니다.",
+	[Key.commentEditFailed]:
+		"수정할 수 없습니다. 연결을 확인하거나 다시 열어 주세요.",
+	[Key.commentPending]: "변경 사항이 검토 대기 중입니다.",
+	[Key.commentSaved]: "저장했습니다. 새로 고침하면 확인할 수 있습니다.",
 	[Key.friendFeed]: "새 글",
 	[Key.feedEmpty]: "아직 글이 없습니다",
 	[Key.feedError]: "글을 불러오지 못했습니다",

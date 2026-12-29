@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("从更多进入留言板，允许昵称留言，仅认证管理员显示博主标识", async ({
 	page,
 }) => {
-	await page.route("**/waline.umd.js", (route) =>
+	await page.route("**/waline.umd.js*", (route) =>
 		route.fulfill({
 			contentType: "application/javascript",
 			body: `window.Waline = { init(options) {
@@ -87,4 +87,79 @@ test("随笔按需打开评论，文章和随笔各有独立讨论路径，支�
 	await expect(widget.locator(".waline-note")).toHaveCount(1);
 	await expect(widget.locator(".wl-meta-head")).toBeHidden();
 	await expect(widget.locator(".wl-empty")).toBeHidden();
+});
+
+test("访客首字头像按昵称区分，编辑凭证只作用于对应评论", async ({ page }) => {
+	await page.route("**/api/comment?*", (r) =>
+		r.fulfill({
+			json: {
+				errno: 0,
+				errmsg: "",
+				data: {
+					count: 2,
+					page: 1,
+					totalPages: 1,
+					pageSize: 10,
+					data: ["Zahn", "Test"].map((nick, i) => ({
+						objectId: 31 + i,
+						nick,
+						time: Date.now(),
+						comment: "<p>Test</p>",
+						status: "approved",
+						children: [],
+					})),
+				},
+			},
+		}),
+	);
+	await page.goto("/guestbook/", { waitUntil: "domcontentloaded" });
+	const cards = page.locator(".book .wl-card-item");
+	await expect(cards).toHaveCount(2);
+	await expect(cards.first().locator(".wl-user")).toHaveAttribute(
+		"data-initial",
+		"Z",
+	);
+	await expect(cards.last().locator(".wl-user")).toHaveAttribute(
+		"data-initial",
+		"T",
+	);
+	const faces = await cards.locator(".wl-user").evaluateAll((els) =>
+		els.map((el) => {
+			const style = getComputedStyle(el, "::before");
+			return [style.backgroundColor, style.backgroundImage];
+		}),
+	);
+	expect(faces[0][0]).not.toBe(faces[1][0]);
+	expect(faces.map((f) => f[1])).toEqual(["none", "none"]);
+	await expect(page.locator(".visitor-pencil")).toHaveCount(0);
+	await page
+		.locator("[data-waline-options]")
+		.first()
+		.evaluate((el) => {
+			const server = JSON.parse(
+				el.getAttribute("data-waline-options") || "{}",
+			).serverURL;
+			localStorage.setItem(
+				`waline:edit:${server}:31`,
+				JSON.stringify({ key: "a".repeat(43), expires: Date.now() + 60000 }),
+			);
+			localStorage.setItem(
+				`waline:edit:${server}:32`,
+				JSON.stringify({ key: "b".repeat(43), expires: Date.now() - 1000 }),
+			);
+		});
+	await page.reload({ waitUntil: "domcontentloaded" });
+	await expect(
+		cards.first().getByRole("button", { name: "编辑", exact: true }),
+	).toBeVisible();
+	await expect(cards.last().locator(".visitor-pencil")).toHaveCount(0);
+	await page.route("**/api/comment/31/edit", (r) =>
+		r.fulfill({ status: 403, json: { errno: 403 } }),
+	);
+	await cards.first().locator(".visitor-pencil").click();
+	await expect(page.locator(".visitor-edit [role=status]")).toContainText(
+		"无法编辑",
+	);
+	await expect(page.locator(".visitor-edit .save")).toBeDisabled();
+	await expect(page.locator(".visitor-pencil")).toHaveCount(0);
 });

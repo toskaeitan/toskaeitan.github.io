@@ -59,6 +59,13 @@ export const ja: Translation = {
 	[Key.commentPrompt]: "感想を書いてください…",
 	[Key.guestbookPrompt]: "メッセージをどうぞ…",
 	[Key.guestbookOwner]: "管理人",
+	[Key.commentEdit]: "編集",
+	[Key.commentSave]: "変更を保存",
+	[Key.commentUntil]: "このブラウザで {time} まで編集できます。",
+	[Key.commentEditFailed]:
+		"編集できません。接続を確認するか、開き直してください。",
+	[Key.commentPending]: "変更は承認待ちです。",
+	[Key.commentSaved]: "保存しました。再読み込みすると反映されます。",
 	[Key.friendFeed]: "新着記事",
 	[Key.feedEmpty]: "記事はまだありません",
 	[Key.feedError]: "記事を読み込めませんでした",

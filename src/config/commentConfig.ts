@@ -1,4 +1,3 @@
-import { guestbookServer } from "./guestbookConfig.ts";
 import type {
 	CommentConfig,
 	GiscusConfig,
@@ -6,6 +5,7 @@ import type {
 	WalineConfig,
 } from "@/types/commentConfig";
 import { withUserConfig } from "../utils/config-overlay.ts";
+import { guestbookServer } from "./guestbookConfig.ts";
 
 /**
  * 评论系统配置单一真源。
@@ -86,7 +86,8 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		/** 服务端地址（必填）；留空时不渲染评论区 */
 		serverURL: guestbookServer,
 		/** 完整 UMD 客户端，按需加载；升级时与下面的 CSS 保持同版本 */
-		scriptUrl: "/vendor/waline/3.16.1/waline.umd.js",
+		// The pinned client passes per-comment receipts to the local editor hook.
+		scriptUrl: "/vendor/waline/3.16.1/waline.umd.js?guest-edit=1",
 		/** 客户端样式；同样只在评论区进入视口后加载 */
 		styleUrl: "/vendor/waline/3.16.1/waline.css",
 		/** auto 跟随文章/站点语言；也可指定 Waline 语言码，如 zh-CN、en、jp */

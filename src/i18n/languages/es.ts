@@ -61,6 +61,13 @@ export const es: Translation = {
 	[Key.commentPrompt]: "Comparte tu opinión…",
 	[Key.guestbookPrompt]: "Déjame un mensaje…",
 	[Key.guestbookOwner]: "Autor",
+	[Key.commentEdit]: "Editar",
+	[Key.commentSave]: "Guardar cambios",
+	[Key.commentUntil]: "Puedes editar aquí hasta {time}.",
+	[Key.commentEditFailed]:
+		"No se puede editar. Comprueba la conexión o vuelve a abrir el editor.",
+	[Key.commentPending]: "Cambios enviados a revisión.",
+	[Key.commentSaved]: "Guardado. Actualiza la página para ver los cambios.",
 	[Key.friendFeed]: "Novedades",
 	[Key.feedEmpty]: "Aún no hay artículos",
 	[Key.feedError]: "No se pudieron cargar los artículos",

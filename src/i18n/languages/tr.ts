@@ -60,6 +60,14 @@ export const tr: Translation = {
 	[Key.commentPrompt]: "Düşüncelerini paylaş…",
 	[Key.guestbookPrompt]: "Bana bir mesaj bırak…",
 	[Key.guestbookOwner]: "Blog sahibi",
+	[Key.commentEdit]: "Düzenle",
+	[Key.commentSave]: "Değişiklikleri kaydet",
+	[Key.commentUntil]:
+		"Bu tarayıcıda {time} tarihine kadar düzenleyebilirsiniz.",
+	[Key.commentEditFailed]:
+		"Düzenlenemedi. Bağlantıyı kontrol edin veya yeniden açın.",
+	[Key.commentPending]: "Değişiklikler onaya gönderildi.",
+	[Key.commentSaved]: "Kaydedildi. Değişiklikler için sayfayı yenileyin.",
 	[Key.friendFeed]: "Yeni yazılar",
 	[Key.feedEmpty]: "Henüz yazı yok",
 	[Key.feedError]: "Yazılar yüklenemedi",

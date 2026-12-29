@@ -3,12 +3,14 @@ import type { EmojiInput } from "./emoji-input";
 import type { EmojiCatalog } from "./emoji-tokens";
 import { loadScriptOnce } from "./script-loader";
 import type { attachEmojiInput } from "./waline-emoji";
+import { editActions, storeReceipt } from "./waline-guest-edit";
 
 interface WalineInstance {
 	destroy: () => void;
 }
 
 interface WalineSdk {
+	onGuestReceipt?: typeof storeReceipt;
 	init: (
 		options: Omit<WalineConfig, "scriptUrl" | "styleUrl"> & {
 			el: HTMLElement;
@@ -27,6 +29,38 @@ declare global {
 }
 
 const RESOURCE_TIMEOUT_MS = 8_000;
+
+// A nickname is a visual cue only. Waline supplies the authenticated badges.
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+function decorateVisitors(container: HTMLElement): void {
+	for (const avatar of container.querySelectorAll<HTMLElement>(
+		".wl-card-item > .wl-user",
+	)) {
+		const name = avatar.nextElementSibling
+			?.querySelector(":scope > .wl-head > .wl-nick")
+			?.textContent?.normalize("NFKC")
+			.trim();
+		if (!name || avatar.querySelector(".administrator-icon, .verified-icon")) {
+			delete avatar.dataset.initial;
+			delete avatar.dataset.visitor;
+			avatar.style.removeProperty("--visitor-hue");
+			continue;
+		}
+		if (avatar.dataset.visitor === name) continue;
+		let hash = 0;
+		for (const char of name.toLowerCase())
+			hash = (Math.imul(hash, 31) + (char.codePointAt(0) ?? 0)) >>> 0;
+		const letter = graphemes.segment(name).containing(0)?.segment ?? "";
+		avatar.dataset.visitor = name;
+		avatar.dataset.initial = /^[a-z]$/.test(letter)
+			? letter.toUpperCase()
+			: letter;
+		avatar.style.setProperty(
+			"--visitor-hue",
+			String([148, 295, 175, 355, 202, 242, 57, 315][hash % 8]),
+		);
+	}
+}
 // Waline 3.x renders one button per emoji, titled with its key, in the open tab.
 const EMOJI_BUTTON = ".wl-emoji-popup .wl-tab-wrapper > button";
 // Waline makes these clickable without keyboard access: the comment sort options
@@ -324,7 +358,18 @@ class ShironeWaline extends HTMLElement {
 		}
 	}
 
-	private setupControls(container: HTMLElement): void {
+	private setupControls(container: HTMLElement, serverURL: string): void {
+		const syncEdits =
+			this.hasAttribute("data-compact") && this.request
+				? editActions(this, container, serverURL, this.request.signal, () => {
+						this.controlsObserver?.disconnect();
+						this.releaseInputs();
+						this.instance?.destroy();
+						this.instance = undefined;
+						this.request?.abort();
+						void this.mount();
+					})
+				: undefined;
 		const enhance = () => {
 			for (const actions of container.querySelectorAll<HTMLElement>(
 				".wl-actions",
@@ -488,6 +533,8 @@ class ShironeWaline extends HTMLElement {
 					String(item?.classList.contains("active") ?? false),
 				);
 			}
+			if (this.hasAttribute("data-compact")) decorateVisitors(container);
+			syncEdits?.();
 			this.enhanceComposer(container);
 			this.attachInputs(container);
 		};
@@ -602,12 +649,13 @@ class ShironeWaline extends HTMLElement {
 				throw new Error("Waline SDK unavailable");
 			container.hidden = false;
 			this.emoji = emoji.support;
+			if (this.hasAttribute("data-compact")) sdk.onGuestReceipt = storeReceipt;
 			this.instance = sdk.init({
 				...options,
 				emoji: emoji.option,
 				el: container,
 			});
-			this.setupControls(container);
+			this.setupControls(container, options.serverURL);
 			this.setState("ready");
 		} catch (error) {
 			if (!this.isConnected || generation !== this.generation) return;
