@@ -98,3 +98,37 @@ test("Update in place, remove private notes and photos, preserve local files on 
 	assert.deepEqual(await readdir(posts), []);
 	assert.equal(await readFile(manual, "utf8"), "manual");
 });
+
+test("Memos renders a pasted aligned equation after prose without changing the original or code", async (t) => {
+	const base = await mkdtemp(join(tmpdir(), "eitan-tex-"));
+	t.after(() => rm(base, { recursive: true, force: true }));
+	const aligned = String.raw`\begin{aligned}
+a&=b,\\
+c&=d.
+\end{aligned}`;
+	const before = "正文**LaTeX**源码";
+	const explicit = ["$$", aligned, "$$"].join("\n");
+	const preserved = [
+		explicit,
+		`~~~tex\n${aligned}\n~~~`,
+		`\`${aligned.replaceAll("\n", " ")}\``,
+		"金额 $50",
+		"\\begin{aligned}\nunfinished",
+	].join("\n\n");
+	const content = `${before + aligned}\n\n${preserved}`;
+	const source = { ...note, content };
+	await syncMemos({
+		base,
+		token: "test-key",
+		fetcher: async () =>
+			Response.json({ revision: "b".repeat(64), memos: [source] }),
+	});
+	const folder = join(base, "src/content/moments/memos");
+	const [file] = await readdir(folder);
+	const text = await readFile(join(folder, file), "utf8");
+	assert.equal(source.content, content);
+	assert.equal(
+		text.slice(text.indexOf(before)),
+		`${[before, explicit, preserved].join("\n\n")}\n`,
+	);
+});

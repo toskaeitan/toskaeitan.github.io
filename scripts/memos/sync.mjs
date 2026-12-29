@@ -15,6 +15,7 @@ import remarkParse from "remark-parse";
 import sharp from "sharp";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
+import { wrapDisplayMath } from "./display-math.mjs";
 
 const origin = "https://memos.etflookthrough.com/_blog-sync/";
 const owner = "users/eitan";
@@ -69,7 +70,7 @@ export function publicMoment(m) {
 function markdown(moment, images) {
 	// Escape HTML from the phone while preserving Markdown, TeX and code samples.
 	const escaped = [];
-	const body = moment.body;
+	const body = wrapDisplayMath(moment.body);
 	visit(parser.parse(body), (node) => {
 		const { start, end } = node.position ?? {};
 		if (node.type === "html" && start && end) {
