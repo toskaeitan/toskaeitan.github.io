@@ -5,6 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
+    - cron: '12,27,42,57 * * * *' # Check public moments, away from the top of the hour.
     - cron: '7 23 * * *' # 07:07 Asia/Shanghai
 
 permissions:
@@ -17,7 +18,37 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 3
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - name: Compare public moments with the last successful deployment
+        id: check
+        env:
+          MEMOS_FEED_KEY: ${{ secrets.MEMOS_FEED_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          latest=$(curl -fsS --max-time 15 --retry 1 -A 'Eitan-Moments/1.0' \
+            -H "Authorization: Bearer $MEMOS_FEED_KEY" https://memos.etflookthrough.com/_blog-sync/revision)
+          [[ "$latest" =~ ^[a-f0-9]{64}$ ]]
+          live=$(curl -fsS --max-time 15 --retry 1 -A 'Eitan-Moments/1.0' \
+            "https://eitan.chronoresearch.org/memos-revision.txt?run=$GITHUB_RUN_ID" || true)
+          if [[ "$latest" == "$live" ]]; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: changes
+    if: needs.changes.outputs.changed == 'true' || github.event.schedule == '7 23 * * *'
     runs-on: ubuntu-latest
     outputs:
       publish: ${{ steps.feed.outputs.publish }}
@@ -32,17 +63,30 @@ jobs:
           node-version: 26.13.0
       - run: npm install --global pnpm@11.28.2
       - run: pnpm install --frozen-lockfile
+      - name: Import public moments
+        env:
+          MEMOS_FEED_KEY: ${{ secrets.MEMOS_FEED_KEY }}
+        run: node scripts/memos/sync.mjs
       - name: Refresh friend feed
         id: sync
         run: node scripts/friends/sync.mjs --published
       - id: feed
-        run: echo "publish=${{ github.event_name != 'schedule' || steps.sync.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
+        run: echo "publish=${{ needs.changes.outputs.changed == 'true' || steps.sync.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
       - run: pnpm check
         if: steps.feed.outputs.publish == 'true'
       - run: pnpm build
         env:
           PUBLIC_WALINE_SERVER_URL: ${{ vars.PUBLIC_WALINE_SERVER_URL }}
         if: steps.feed.outputs.publish == 'true'
+      - name: Stop if a note was withdrawn during the build
+        if: steps.feed.outputs.publish == 'true'
+        env:
+          MEMOS_FEED_KEY: ${{ secrets.MEMOS_FEED_KEY }}
+        run: |
+          set -euo pipefail
+          latest=$(curl -fsS --max-time 15 --retry 1 -A 'Eitan-Moments/1.0' \
+            -H "Authorization: Bearer $MEMOS_FEED_KEY" https://memos.etflookthrough.com/_blog-sync/revision)
+          [[ "$latest" == "$(cat dist/memos-revision.txt)" ]]
       - uses: actions/configure-pages@v5
         if: steps.feed.outputs.publish == 'true'
       - uses: actions/upload-pages-artifact@v3

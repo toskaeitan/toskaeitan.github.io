@@ -42,6 +42,7 @@
 		"skills:package": "node scripts/package-skills.mjs",
 		"check:markdown-manifest": "node scripts/check-markdown-manifest.mjs",
 		"friends:sync": "node scripts/friends/sync.mjs",
+		"memos:sync": "node scripts/memos/sync.mjs",
 		"anime:sync": "node scripts/anime/sync.mjs",
 		"fonts:check": "node scripts/fonts/check-fonts.mjs",
 		"fonts:subset": "node scripts/fonts/subset-fonts.mjs",

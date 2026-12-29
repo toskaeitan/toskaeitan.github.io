@@ -1,0 +1,31 @@
+[Unit]
+Description=Read-only public moments for Eitan
+After=eitan-memos.service
+Wants=eitan-memos.service
+
+[Service]
+DynamicUser=yes
+User=eitan-memos
+EnvironmentFile=/etc/eitan-memos-feed.env
+ExecStart=/usr/bin/python3 -IB /opt/eitan-memos/feed.py
+Restart=on-failure
+RestartSec=5
+ProtectSystem=strict
+BindReadOnlyPaths=/var/lib/private/eitan-memos:/mnt/memos
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+MemoryMax=112M
+CPUQuota=25%
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

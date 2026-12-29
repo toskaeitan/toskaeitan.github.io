@@ -1,5 +1,7 @@
 ---
 import { getImage } from "astro:assets";
+import katexStylesheet from "katex/dist/katex.css?url";
+import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
 import MomentSection from "@components/organisms/MomentSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -23,6 +25,10 @@ const pageDescription = resolveI18nText(
 
 const comments = resolveCommentOptions(commentConfig);
 const moments = await getSortedMoments();
+const hasMath = moments.some((moment) => moment.html.includes('class="katex"'));
+const mathStyles = hasMath
+	? await getMarkdownStylesheetAssets({ schema: 1, syntaxes: ["math"] })
+	: [];
 const avatarAsset = await resolveImageAsset(profileConfig.avatar ?? "");
 let avatar = typeof avatarAsset === "string" ? avatarAsset : avatarAsset.src;
 let avatarSrcset: string | undefined;
@@ -58,6 +64,8 @@ const author = {
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription} page="moments">
+    {hasMath && <link slot="head" rel="stylesheet" data-swup-optional="math" href={katexStylesheet} />}
+    {mathStyles.map(({ pack, css }) => <style is:inline slot="head" data-swup-optional={pack} set:html={css}></style>)}
     {comments?.provider === "waline" && <template id="moment-comments">
         <Waline config={comments.waline} lazy={false} context={{title:pageTitle, path:"/moments/", key:"moments", language:siteConfig.lang}} />
     </template>}
