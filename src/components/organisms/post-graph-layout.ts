@@ -259,7 +259,7 @@ export interface GraphLabel {
 	y: number;
 	width: number;
 	height: number;
-	visible: boolean;
+	scale: number;
 }
 
 // Return false only when the whole Bézier lies outside the padded label.
@@ -300,8 +300,8 @@ export type TextBounds = Pick<DOMRect, "x" | "y" | "width" | "height">;
 // Try close, centred positions first, then slide along the four sides of
 // the point. Never move a caption so far that it looks like a different node's.
 function* labelOffsets(w: number, h: number, gap: number) {
-	for (const d of [gap, gap + 10]) {
-		for (const offset of [0, 0.24, -0.24, 0.46, -0.46]) {
+	for (const d of [gap, gap + 10, gap + 20]) {
+		for (const offset of [0, 0.24, -0.24, 0.46, -0.46, 0.65, -0.65]) {
 			yield [offset * w, d];
 			yield [offset * w, -d - h];
 			yield [d + w / 2, (offset - 0.5) * h];
@@ -317,11 +317,7 @@ interface GraphPlan {
 
 // Offer a few smooth alternatives to a straight or shallow connection.
 // Opposite references keep opposite sides, so the two arrows stay distinct.
-function alternatives(
-	positions: Map<string, PlotNode>,
-	edges: GraphEdge[],
-	pinned?: GraphPlan,
-) {
+function alternatives(positions: Map<string, PlotNode>, edges: GraphEdge[]) {
 	const directions = new Set(
 		edges.map((e) => JSON.stringify([e.source, e.target])),
 	);
@@ -332,19 +328,17 @@ function alternatives(
 		const reciprocal = directions.has(
 			JSON.stringify([edge.target, edge.source]),
 		);
-		const offsets = pinned
-			? [pinned.bends.get(edge)]
-			: reciprocal
-				? [undefined, 0.05, 0.3, 0.48]
-				: [
-						undefined,
-						edge.kind === "membership" ? 0.15 : 0,
-						-0.15,
-						0.3,
-						-0.3,
-						0.48,
-						-0.48,
-					];
+		const offsets = reciprocal
+			? [undefined, 0.05, 0.3, 0.48]
+			: [
+					undefined,
+					edge.kind === "membership" ? 0.15 : 0,
+					-0.15,
+					0.3,
+					-0.3,
+					0.48,
+					-0.48,
+				];
 		const options = offsets.flatMap((offset) => {
 			const c = curve(a, b, edge.kind, offset);
 			if (!c) return [];
@@ -368,19 +362,25 @@ function alternatives(
 	});
 }
 
+const COLLISION_PENALTY = 10_000;
+
 export function planGraph(
 	positions: Map<string, PlotNode>,
 	edges: GraphEdge[],
 	field: Rect,
 	scale: number,
 	metrics?: ReadonlyMap<string, TextBounds>,
-	// During a drag, recheck only the previous placements, without moving
-	// titles between several sides of their node on every frame.
-	pinned?: GraphPlan,
 ): GraphPlan {
+	// Nodes near the frame have fewer possible placements.
+	const nearEdge = (n: PlotNode) =>
+		Math.min(n.y - field.y, field.y + field.h - n.y) <
+			n.ringRadius + 5 + n.lines.length * 19 * scale ||
+		Math.min(n.x - field.x, field.x + field.w - n.x) <
+			(n.labelWidth * scale) / 2;
 	const nodes = [...positions.values()].sort(
 		(a, b) =>
 			Number(b.kind === "series") - Number(a.kind === "series") ||
+			Number(nearEdge(b)) - Number(nearEdge(a)) ||
 			b.degree - a.degree,
 	);
 	const labels = new Map<string, GraphLabel>();
@@ -388,71 +388,72 @@ export function planGraph(
 		const r = n.ringRadius * 1.2 + 2;
 		return { x: n.x - r, y: n.y - r, w: 2 * r, h: 2 * r };
 	});
-	const links = alternatives(positions, edges, pinned);
+	const links = alternatives(positions, edges);
 	for (const n of nodes) {
 		const size = metrics?.get(n.id);
-		const w =
-			(size?.width ?? n.labelWidth * (n.kind === "series" ? 1.12 : 1)) * scale;
-		const h = (size?.height ?? n.lines.length * 19 + 5) * scale;
+		const width =
+			size?.width ?? n.labelWidth * (n.kind === "series" ? 1.12 : 1);
+		const height = size?.height ?? n.lines.length * 19 + 5;
 		const gap = n.ringRadius * 1.2 + 5;
-		const old = pinned?.labels.get(n.id);
-		const slots = pinned
-			? old?.visible
-				? [[old.x, old.y]]
-				: []
-			: labelOffsets(w, h, gap);
-		const label = { x: 0, y: gap, width: w, height: h, visible: false };
-		labels.set(n.id, label);
+		const preferred = Math.min(scale, field.w / width, field.h / height);
 		let best = Number.POSITIVE_INFINITY;
 		let chosen: Rect | undefined;
-		let rank = 0;
-		for (const [dx, dy] of slots) {
-			let cost = rank++;
-			if (cost >= best) break;
-			const ideal = n.x + dx - w / 2;
-			const x = Math.max(field.x, Math.min(ideal, field.x + field.w - w));
-			const idealY = n.y + dy;
-			const y = Math.max(field.y, Math.min(idealY, field.y + field.h - h));
-			if (
-				Math.abs(x - ideal) > w * 0.25 ||
-				x + w > field.x + field.w ||
-				Math.abs(y - idealY) > h * 0.25 ||
-				y + h > field.y + field.h
-			)
-				continue;
-			if (
-				occupied.some(
-					(b) => x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y,
-				)
-			)
-				continue;
-			// Clearance also covers the arrowhead and the moving reference dot.
-			const box = { x: x - 5, y: y - 5, w: w + 10, h: h + 10 };
-			// Prefer sliding the title over changing several independent arcs.
-			for (const link of links) {
-				const index = link.options.findIndex((option) => !option.hits(box));
-				if (index < 0) {
-					cost = Number.POSITIVE_INFINITY;
-					break;
-				}
-				cost += index * 14;
+		// Prefer normal type. Compact only a crowded title, never the whole map.
+		// A crossing costs less than a collision with a node or another title.
+		for (const factor of [1, 0.92, 0.84, 0.76, 0.68]) {
+			const fontScale = preferred * factor;
+			const w = width * fontScale;
+			const h = height * fontScale;
+			let rank = 0;
+			for (const [dx, dy] of labelOffsets(w, h, gap)) {
+				let cost = rank++;
 				if (cost >= best) break;
+				const idealX = n.x + dx - w / 2;
+				const idealY = n.y + dy;
+				const x = Math.max(field.x, Math.min(idealX, field.x + field.w - w));
+				const y = Math.max(field.y, Math.min(idealY, field.y + field.h - h));
+				cost += Math.abs(x - idealX) + Math.abs(y - idealY);
+				// Keep the title close enough to identify its own node.
+				const distance = Math.hypot(
+					Math.max(0, x - n.x, n.x - x - w),
+					Math.max(0, y - n.y, n.y - y - h),
+				);
+				cost += Math.max(0, distance - gap) * 2;
+				for (const b of occupied) {
+					const overlapX = Math.min(x + w, b.x + b.w) - Math.max(x, b.x);
+					const overlapY = Math.min(y + h, b.y + b.h) - Math.max(y, b.y);
+					if (overlapX > 0 && overlapY > 0)
+						cost += COLLISION_PENALTY + overlapX * overlapY;
+				}
+				if (cost >= best) continue;
+				const box = { x: x - 4, y: y - 4, w: w + 8, h: h + 8 };
+				for (const link of links) {
+					const index = link.options.findIndex((option) => !option.hits(box));
+					cost += index < 0 ? 8 : index;
+					if (cost >= best) break;
+				}
+				if (cost < best) {
+					best = cost;
+					chosen = box;
+					labels.set(n.id, {
+						x: x + w / 2 - n.x,
+						y: y - n.y,
+						width: w,
+						height: h,
+						scale: fontScale,
+					});
+				}
 			}
-			if (cost < best) {
-				best = cost;
-				chosen = box;
-				label.x = x + w / 2 - n.x;
-				label.y = y - n.y;
-				label.visible = true;
-			}
+			if (best < COLLISION_PENALTY) break;
 		}
 		if (!chosen) continue;
-		// Retain only curves that clear every accepted title. Each link
-		// must have at least one route before the label can be accepted.
 		const box = chosen;
 		occupied.push(box);
+		// Prefer curves avoiding earlier titles. When all curves intersect this
+		// title, retain the routes and paint the caption above them.
 		for (const link of links) {
-			link.options = link.options.filter((option) => !option.hits(box));
+			const clear = link.options.filter((option) => !option.hits(box));
+			if (clear.length) link.options = clear;
 		}
 	}
 	return {

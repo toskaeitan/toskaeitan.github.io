@@ -100,7 +100,7 @@ const labelScale = $derived(
 	Math.max(
 		0.6,
 		Math.min(
-			1.85,
+			1.2,
 			Math.round((plotWidth / (width || 760) / zoom) * (width < 800 ? 9 : 10)) /
 				10,
 		),
@@ -126,22 +126,10 @@ const labelField = $derived.by(() => {
 	const h = plotHeight / framing.k - 20;
 	return { x: framing.x - w / 2, y: framing.y - h / 2, w, h };
 });
-// Keep labels out of the way even during the simulation. A hovered
-// node without a safe slot still exposes its full name in the toolbar.
-const restingPlan = $derived(
-	planGraph(settled ?? seed, connections, labelField, labelScale, metrics),
-);
+// The offsets move with their nodes during a drag. Replan once the
+// simulation settles so a moving edge never makes a title blink out.
 const plan = $derived(
-	!settled || positions === settled
-		? restingPlan
-		: planGraph(
-				positions,
-				connections,
-				labelField,
-				labelScale,
-				metrics,
-				restingPlan,
-			),
+	planGraph(settled ?? seed, connections, labelField, labelScale, metrics),
 );
 const clusters = $derived(
 	visible.map(([name]) => {
@@ -435,8 +423,8 @@ function keydown(event: KeyboardEvent) {
 										{:else}
 											<circle class="dot" r={node.radius * .8} />
 										{/if}
-										<text text-anchor="middle" aria-hidden="true" visibility={label?.visible ? "visible" : "hidden"}
-											transform={`translate(${label?.x ?? 0} ${label?.y ?? 0}) scale(${labelScale}) translate(${bounds ? -bounds.x-bounds.width/2 : 0} ${bounds ? -bounds.y : 0})`}>
+										<text text-anchor="middle" aria-hidden="true"
+											transform={`translate(${label?.x ?? 0} ${label?.y ?? 0}) scale(${label?.scale ?? labelScale}) translate(${bounds ? -bounds.x-bounds.width/2 : 0} ${bounds ? -bounds.y : 0})`}>
 											{#each node.lines as line, index}
 												<tspan x="0" y={14 + index * 19}>{line}</tspan>
 											{/each}
@@ -606,6 +594,10 @@ button, summary { cursor: pointer; }
 }
 .hub .ring { stroke-width: 1.2; stroke: var(--ink); }
 .node text {
+	paint-order: stroke fill;
+	stroke: var(--field);
+	stroke-width: 3.5px;
+	stroke-linejoin: round;
 	fill: color-mix(in oklab, var(--on-surface) 88%, var(--field));
 	font: var(--m3e-type-body-medium); font-size: 14px;
 }

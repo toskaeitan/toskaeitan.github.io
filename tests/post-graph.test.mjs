@@ -84,7 +84,7 @@ test("the layout preserves compound names and clears long labels on both axes", 
 	}
 });
 
-test("label placement clears links and protects series titles on crowded maps", () => {
+test("labels prefer clear space but stay on the map when links cannot be avoided", () => {
 	const { nodes } = buildPostGraph(
 		[post("a", { series: "algebra" }), post("b")],
 		catalog,
@@ -100,19 +100,19 @@ test("label placement clears links and protects series titles on crowded maps", 
 	const field = { x: 0, y: 0, w: 500, h: 360 };
 	const links = [{ source: a.id, target: series.id, kind: "membership" }];
 	const { labels } = planGraph(positions, links, field, 1);
-	assert.equal(labels.get(series.id).visible, true);
+	assert.equal(labels.size, positions.size);
 	assert.ok(
 		labels.get(series.id).y < 0,
 		"use the clear space above the series",
 	);
 	for (const [id, label] of labels) {
-		if (!label.visible) continue;
+		assert.ok(label.scale > 0);
 		const node = positions.get(id);
 		assert.ok(
 			node.y + label.y >= 0 && node.y + label.y + label.height <= field.h,
 		);
 		for (const [otherId, other] of labels) {
-			if (!other.visible || id === otherId) continue;
+			if (id === otherId) continue;
 			const target = positions.get(otherId);
 			const dy = target.y + other.y - node.y - label.y;
 			const dx = Math.abs(target.x + other.x - node.x - label.x);
@@ -129,13 +129,16 @@ test("label placement clears links and protects series titles on crowded maps", 
 		{ x: 175, y: 100, w: 150, h: 140 },
 		1.25,
 	);
-	assert.equal(dense.get(series.id).visible, true);
-	assert.equal(dense.get(a.id).visible, false);
-	assert.equal(
-		dense.size,
-		positions.size,
-		"titles can recede without losing their links",
-	);
+	assert.equal(dense.size, positions.size);
+	for (const [id, node] of positions) {
+		const label = dense.get(id);
+		assert.ok(label.scale > 0 && label.scale <= 1.25);
+		assert.ok(label.width > 0 && label.height > 0);
+		const x = node.x + label.x;
+		const y = node.y + label.y;
+		assert.ok(x - label.width / 2 >= 175 && x + label.width / 2 <= 325);
+		assert.ok(y >= 100 && y + label.height <= 240);
+	}
 });
 
 test("large hubs stay inside the hit target and edges clear both rings", () => {

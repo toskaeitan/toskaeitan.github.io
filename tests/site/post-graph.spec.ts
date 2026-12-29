@@ -1,39 +1,54 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-// Check actual screen coordinates after font shaping and all SVG transforms.
-// This is independent of the planner's conservative Bézier intersection test.
-async function expectClearLinks(page: Page) {
+// Check the SVG after font shaping, including labels that used to be hidden.
+async function expectReadableTitles(page: Page) {
 	const chart = page.locator(".drawing");
-	await expect(chart.locator("clipPath,mask,[clip-path]")).toHaveCount(0);
-	const hits = await chart.evaluate((svg) => {
-		const titles = [...svg.querySelectorAll(".node text")]
-			.filter((el) => getComputedStyle(el).visibility === "visible")
-			.map((el) => ({
-				title: el.textContent,
-				box: el.getBoundingClientRect(),
-			}));
-		const hits = new Set<string | null>();
-		for (const path of svg.querySelectorAll<SVGPathElement>("path.edge")) {
-			const matrix = path.getScreenCTM();
-			if (!matrix) throw new Error("Missing graph transform");
-			const length = path.getTotalLength();
-			for (let d = 0; d <= length; d += 1) {
-				const point = path.getPointAtLength(d).matrixTransform(matrix);
-				for (const { box, title } of titles) {
+	await expect(chart.locator(".node").first()).toBeAttached();
+	await expect
+		.poll(() =>
+			chart.evaluate((svg) => {
+				const links = svg.querySelector(".links");
+				const boxes: DOMRect[] = [];
+				const failures: string[] = [];
+				for (const node of svg.querySelectorAll(".node")) {
+					const title = node.getAttribute("aria-label") ?? "";
+					const text = node.querySelector("text");
 					if (
-						point.x >= box.left &&
-						point.x <= box.right &&
-						point.y >= box.top &&
-						point.y <= box.bottom
+						!text ||
+						!links ||
+						!(
+							links.compareDocumentPosition(text) &
+							Node.DOCUMENT_POSITION_FOLLOWING
+						)
+					) {
+						failures.push(title);
+						continue;
+					}
+					const style = getComputedStyle(text);
+					const box = text.getBoundingClientRect();
+					if (
+						style.visibility !== "visible" ||
+						!box.width ||
+						!box.height ||
+						style.stroke === "none" ||
+						!style.paintOrder.startsWith("stroke") ||
+						text.textContent?.replace(/\s/g, "") !== title.replace(/\s/g, "") ||
+						boxes.some(
+							(b) =>
+								b.left < box.right &&
+								b.right > box.left &&
+								b.top < box.bottom &&
+								b.bottom > box.top,
+						)
 					)
-						hits.add(title);
+						failures.push(title);
+					boxes.push(box);
 				}
-			}
-		}
-		return [...hits];
-	});
-	expect(hits).toEqual([]);
+				return failures;
+			}),
+		)
+		.toEqual([]);
 }
 
 test.describe("文章图谱", () => {
@@ -41,37 +56,36 @@ test.describe("文章图谱", () => {
 		await page.goto("/graph/", { waitUntil: "domcontentloaded" });
 		await expect(page.locator(".graph-card .zoom")).toBeVisible();
 		await page.evaluate(() => document.fonts.ready);
+		await page.waitForFunction(
+			() =>
+				getComputedStyle(document.documentElement)
+					.getPropertyValue("--mc-primary")
+					.trim()
+					.startsWith("#") &&
+				[...document.querySelectorAll<HTMLElement>(".onload-animation")].every(
+					(el) => !el.offsetParent || getComputedStyle(el).opacity === "1",
+				),
+		);
 	});
 
-	test("标题避开整条连线，聚焦没有空位的节点时在工具栏读标题", async ({
-		page,
-	}) => {
+	test("每个标题都在连线上方，缩小和聚焦时仍显示完整名称", async ({ page }) => {
 		const graph = page.locator(".graph-card");
-		const nodes = graph.locator(".node");
-		const links = graph.locator("path.edge");
-		expect(await links.count()).toBeGreaterThan(0);
-		await expectClearLinks(page);
-		// Zooming out makes the available caption slots scarcer.
+		expect(await graph.locator("path.edge").count()).toBeGreaterThan(0);
+		await expectReadableTitles(page);
 		for (let i = 0; i < 3; i++)
 			await graph.getByRole("button", { name: "缩小" }).click();
-		const node = nodes
-			.filter({ has: page.locator("text[visibility=hidden]") })
-			.first();
-		await node.focus();
-		await expect(graph.locator(".focus-detail strong")).toHaveText(
-			(await node.getAttribute("aria-label")) ?? "",
-		);
-		await expect(node.locator("text")).toBeHidden();
-		await expectClearLinks(page);
+		await expectReadableTitles(page);
+		for (const slug of ["vandermonde-matrix", "trinomial-tree-amm"]) {
+			const node = graph.locator(`[data-node="post:${slug}"]`);
+			await node.focus();
+			await expect(graph.locator(".focus-detail strong")).toHaveText(
+				(await node.getAttribute("aria-label")) ?? "",
+			);
+			await expect(node.locator("text")).toBeVisible();
+		}
 	});
 
 	test("图谱在深浅配色下均可访问", async ({ page }) => {
-		await page.waitForFunction(() =>
-			getComputedStyle(document.documentElement)
-				.getPropertyValue("--mc-primary")
-				.trim()
-				.startsWith("#"),
-		);
 		// Eitan fixes the default theme. Exercise the alternate palette only in this page.
 		for (const dark of [true, false]) {
 			await page.evaluate(async (dark) => {
@@ -107,7 +121,7 @@ test.describe("文章图谱", () => {
 		const group = page.locator(".filters button").filter({ hasText: "金融" });
 		await group.click();
 		await expect(target).toHaveCount(0);
-		await expectClearLinks(page);
+		await expectReadableTitles(page);
 		await expect(group).toHaveAttribute("aria-pressed", "false");
 		await group.click();
 		await expect(nodes).toHaveCount(total);
@@ -130,18 +144,16 @@ test.describe("文章图谱", () => {
 		await target.focus();
 		await expect(graph.locator(".edge.linked").first()).toBeAttached();
 		await expect(graph.locator("animateMotion")).toHaveCount(0);
-		const titles = graph.locator(".node text:visible");
-		await expectClearLinks(page);
+		await expectReadableTitles(page);
 		const linkCount = await graph.locator(".node:not(.hub)").count();
 		const scale = graph.locator("button.scale");
 		const baseline = await scale.innerText();
-		const before = await titles.count();
 		await graph.getByRole("button", { name: "放大" }).click();
 		await expect(scale).not.toHaveText(baseline);
-		expect(await titles.count()).toBeGreaterThanOrEqual(before);
-		await expectClearLinks(page);
+		await expectReadableTitles(page);
 		await scale.click();
 		await expect(scale).toHaveText(baseline);
+		await expectReadableTitles(page);
 		await graph.locator("summary").click();
 		await expect(graph.locator(".directory-row li a")).toHaveCount(linkCount);
 		expect(
